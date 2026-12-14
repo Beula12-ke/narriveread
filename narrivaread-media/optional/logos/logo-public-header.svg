@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 72" width="300" height="72" role="img" aria-label="Narriva Read, your books in audio">
+  <circle cx="36" cy="36" r="36" fill="#0c1a39"/>
+  <g transform="translate(18.5 18.5) scale(1.4583)" fill="none" stroke="#f2b31e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></g>
+  <text x="88" y="35" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#0c1a39">NARRIVA READ</text>
+  <text x="88" y="56" font-family="Inter, Arial, sans-serif" font-size="12" letter-spacing="2.2" fill="#646c79">YOUR BOOKS. IN AUDIO.</text>
+</svg>

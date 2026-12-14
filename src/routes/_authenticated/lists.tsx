@@ -1,0 +1,203 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Brand } from "@/components/brand";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { pageHead } from "@/lib/page-head";
+import { getBookLink } from "@/lib/library.functions";
+
+export const Route = createFileRoute("/_authenticated/lists")({
+  head: () =>
+    pageHead(
+      "My reading lists — Narriva Read",
+      "Your saved books and personal reading lists on Narriva Read.",
+    ),
+  component: Lists,
+});
+
+function Lists() {
+  const { user } = Route.useRouteContext();
+  const qc = useQueryClient();
+  const [newList, setNewList] = useState("");
+  const [msg, setMsg] = useState("");
+  const link = useServerFn(getBookLink);
+
+  const lists = useQuery({
+    queryKey: ["reading-lists", user.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("reading_lists")
+        .select(
+          "id,name,created_at,reading_list_items(book_id,added_at,books(id,title,author,format,kind,file_size,status))",
+        )
+        .order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const createList = useMutation({
+    mutationFn: async (name: string) => {
+      const { error } = await supabase.from("reading_lists").insert({ user_id: user.id, name });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setNewList("");
+      void qc.invalidateQueries({ queryKey: ["reading-lists"] });
+    },
+    onError: (e) => setMsg(e instanceof Error ? e.message : "Could not create the list."),
+  });
+
+  const removeItem = useMutation({
+    mutationFn: async ({ listId, bookId }: { listId: string; bookId: string }) => {
+      const { error } = await supabase
+        .from("reading_list_items")
+        .delete()
+        .eq("list_id", listId)
+        .eq("book_id", bookId);
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["reading-lists"] }),
+  });
+
+  const deleteList = useMutation({
+    mutationFn: async (listId: string) => {
+      const { error } = await supabase.from("reading_lists").delete().eq("id", listId);
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["reading-lists"] }),
+  });
+
+  async function open(id: string) {
+    setMsg("");
+    try {
+      const { url } = await link({ data: { bookId: id, download: false } });
+      window.open(url, "_blank", "noopener");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Could not open this book.");
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-background px-4 py-6 text-foreground">
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="flex items-center justify-between">
+          <Brand />
+          <div className="flex gap-2">
+            <Button variant="studioNav" asChild>
+              <Link to="/library">Library</Link>
+            </Button>
+            <Button variant="studioNav" asChild>
+              <Link to="/account">Account</Link>
+            </Button>
+          </div>
+        </div>
+        <h1 className="text-3xl font-semibold">My reading lists</h1>
+        {msg && (
+          <p role="alert" className="text-sm text-destructive">
+            {msg}
+          </p>
+        )}
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const name = newList.trim();
+            if (name) createList.mutate(name);
+          }}
+        >
+          <Input
+            placeholder="New list name"
+            value={newList}
+            onChange={(e) => setNewList(e.target.value)}
+          />
+          <Button variant="studio" type="submit" disabled={createList.isPending || !newList.trim()}>
+            Create list
+          </Button>
+        </form>
+        {lists.isLoading ? (
+          <p className="text-muted-foreground">Loading your lists…</p>
+        ) : !lists.data?.length ? (
+          <div className="rounded-2xl border border-border bg-card p-5">
+            <p className="font-medium">No lists yet</p>
+            <p className="text-sm text-muted-foreground">
+              Create a list here, or save books straight from the library.
+            </p>
+          </div>
+        ) : (
+          lists.data.map((list) => {
+            const items = [...(list.reading_list_items ?? [])].sort((a, b) =>
+              b.added_at.localeCompare(a.added_at),
+            );
+            return (
+              <section key={list.id} className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-semibold">{list.name}</h2>
+                  <Button variant="ghost" size="sm" onClick={() => deleteList.mutate(list.id)}>
+                    Delete list
+                  </Button>
+                </div>
+                <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+                  {items.map(
+                    (item) =>
+                      item.books && (
+                        <li
+                          key={item.book_id}
+                          className="flex flex-wrap items-center justify-between gap-2 p-4"
+                        >
+                          <div>
+                            <p className="font-medium">{item.books.title}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {item.books.author || "Unknown author"} ·{" "}
+                              {item.books.kind === "audiobook"
+                                ? "Audiobook"
+                                : item.books.format.toUpperCase()}
+                            </p>
+                          </div>
+                          <div className="flex gap-1">
+                            {item.books.status === "ready" &&
+                              (item.books.kind === "audiobook" ? (
+                                <Button variant="studio" size="sm" asChild>
+                                  <Link to="/listen/$bookId" params={{ bookId: item.book_id }}>
+                                    Listen
+                                  </Link>
+                                </Button>
+                              ) : (
+                                <Button
+                                  variant="studio"
+                                  size="sm"
+                                  onClick={() => void open(item.book_id)}
+                                >
+                                  Read
+                                </Button>
+                              ))}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                removeItem.mutate({ listId: list.id, bookId: item.book_id })
+                              }
+                            >
+                              Remove
+                            </Button>
+                          </div>
+                        </li>
+                      ),
+                  )}
+                  {items.length === 0 && (
+                    <li className="p-4 text-sm text-muted-foreground">
+                      Nothing saved here yet — use Save on any book in the library.
+                    </li>
+                  )}
+                </ul>
+              </section>
+            );
+          })
+        )}
+      </div>
+    </main>
+  );
+}

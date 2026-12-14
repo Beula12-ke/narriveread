@@ -1,0 +1,8 @@
+Options -Indexes
+<Files "common.php">
+  Require all denied
+</Files>
+# Pass the Authorization header through to PHP on Apache/LiteSpeed.
+RewriteEngine On
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

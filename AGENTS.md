@@ -1,0 +1,16 @@
+- Keep public pages as TanStack leaf routes with shared brand and account context; this preserves route-specific metadata and consistent session state.
+- Keep reference marketplace catalog data in a browser-safe module and marketplace presentation in shared components, separate from the real member library; sample inventory must not be mistaken for stored books.
+- Keep private account pages under the client-only `_authenticated` layout; browser-stored sessions cannot gate SSR reliably.
+- Store editable account details in owner-scoped `public.profiles`, auto-created by an Auth lifecycle trigger; this keeps profile data private and separate from credentials.
+- Define reference styling and semantic palette in `src/styles.css`, and use Button variants for controls; this preserves visual fidelity consistently.
+- Store book files on the owner's cPanel host (PHP scripts in `cpanel/`) and only metadata in `public.books`; browsers talk to cPanel with short-lived HMAC tokens signed server-side, so no host credentials ever reach the site.
+- Admin rights live in `public.user_roles` checked via `has_role`; book writes go through admin-verified server functions, never direct client writes.
+- Reader access is decided by RLS on `public.books` (active membership + `review_status = 'approved'`, the uploader's own rows, or admin) before any read link is signed; `book_chapters` visibility inherits from the parent book.
+- Contributors (`contributor` role, granted by admins from `contributor_applications`) upload through the same signed cPanel pipeline; their books start as drafts and go live only after admin review. Review/edit rules live in `src/lib/library-rules.ts` and are enforced in `src/lib/studio.functions.ts`.
+- Audiobooks are `books` rows with `kind = 'audiobook'` and one cPanel file per `book_chapters` row; the parent's status and size are recomputed from its chapters.
+- Cover images live in the private `book-covers` storage bucket under the uploader's user-id folder and are shown through signed URLs (public buckets are blocked).
+- Admin dashboard lives at `/admin` (`src/routes/_authenticated/admin.index.tsx`) with privileged reads/writes in `src/lib/admin.functions.ts`; book/upload/approval tools stay on `/admin/library`.
+- Suspension = `account_suspensions` row + Auth ban; `has_role` and `is_active_member` return false for suspended users so RLS cuts access immediately.
+- Homepage featured books come from `books.featured_rank` via the security-definer `featured_books()` function and a publishable-key server function; anon may read only covers of featured published books.
+- AI book recommendations run in `src/lib/recommend.functions.ts` through the caller's own session (RLS picks the candidates) and the AI endpoint; model picks are filtered by `validPicks` in `src/lib/recommend-rules.ts` so only real, readable library books can be suggested.
+- Production builds use Nitro's `vercel` preset from `vite.config.ts`, keeping the `src/server.ts` entry that turns swallowed SSR errors into a friendly page. Server secrets are read from `process.env` at runtime; only `VITE_*` values reach the browser.
