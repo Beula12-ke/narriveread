@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useCoverUrls } from "@/lib/covers";
-import { BookOpen } from "lucide-react";
+import { Headphones } from "lucide-react";
 
 type ContinueItem = {
   book_id: string;
@@ -36,7 +36,7 @@ export function ContinueListening() {
   return (
     <section className="my-10">
       <div className="mb-4 flex items-center gap-2">
-        <BookOpen className="h-5 w-5 text-primary" />
+        <Headphones className="h-5 w-5 text-primary" />
         <h2 className="text-xl font-semibold">Continue listening</h2>
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
