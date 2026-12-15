@@ -458,18 +458,19 @@ export type Database = {
       };
     };
     Views: {
-      admin_activity_timeline: {
-        Row: {
+      [_ in never]: never;
+    };
+    Functions: {
+      admin_activity: {
+        Args: { _limit?: number };
+        Returns: {
           action: string;
           actor_email: string;
           created_at: string;
           target_id: string;
           target_type: string;
-        };
-        Relationships: [];
+        }[];
       };
-    };
-    Functions: {
       continue_listening: {
         Args: { _limit?: number };
         Returns: {

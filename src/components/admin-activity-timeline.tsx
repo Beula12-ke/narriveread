@@ -15,11 +15,7 @@ export function AdminActivityTimeline() {
     queryKey: ["admin-activity"],
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("admin_activity_timeline")
-        .select("created_at, actor_email, action, target_type, target_id")
-        .order("created_at", { ascending: false })
-        .limit(20);
+      const { data, error } = await supabase.rpc("admin_activity", { _limit: 20 });
       if (error) throw error;
       return (data ?? []) as Row[];
     },
