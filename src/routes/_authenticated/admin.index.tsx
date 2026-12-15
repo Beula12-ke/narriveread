@@ -5,6 +5,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, BookOpen, Headphones, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { AdminActivityTimeline } from "@/components/admin-activity-timeline";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -227,6 +228,9 @@ function Overview() {
           on.
         </p>
       </Card>
+      <section className="mt-8">
+        <AdminActivityTimeline />
+      </section>
     </div>
   );
 }
