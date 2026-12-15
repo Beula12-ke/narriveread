@@ -20,6 +20,7 @@ import {
   adminSavePlan,
   adminSetFeatured,
   adminUpdateUser,
+  confirmUserEmail,
 } from "@/lib/admin.functions";
 import { ilikePattern } from "@/lib/utils";
 
@@ -591,6 +592,11 @@ function Users({ selfId }: { selfId: string }) {
                       Suspended
                     </span>
                   )}
+                  {!u.confirmed && (
+                    <span className="rounded-full border border-destructive/50 px-2 py-0.5 text-destructive">
+                      Unconfirmed
+                    </span>
+                  )}
                 </div>
               </div>
               <Button
@@ -668,12 +674,33 @@ function ManageUser({ user, selfId }: { user: UserRow; selfId: string }) {
     }
     setBusy(false);
   }
+  const confirmEmailFn = useServerFn(confirmUserEmail);
+  async function runConfirm() {
+    setBusy(true);
+    setMsg("");
+    try {
+      await confirmEmailFn({ data: user.id });
+      setMsg("Email confirmed.");
+      await qc.invalidateQueries({ queryKey: ["admin-users"] });
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Could not confirm email.");
+    }
+    setBusy(false);
+  }
   const isAdmin = user.roles.includes("admin"),
     isContrib = user.roles.includes("contributor"),
     self = user.id === selfId;
   return (
     <div className="mt-3 grid gap-4 rounded-xl border border-border p-4 md:grid-cols-3">
       <div className="space-y-2">
+        {!user.confirmed && (
+          <>
+            <p className="text-sm font-medium">Email</p>
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => void runConfirm()}>
+              Confirm email
+            </Button>
+          </>
+        )}
         <p className="text-sm font-medium">Roles</p>
         <Button
           variant="ghost"

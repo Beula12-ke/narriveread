@@ -23,7 +23,13 @@ async function adminDb(ctx: Ctx) {
 }
 type Db = Awaited<ReturnType<typeof adminDb>>;
 
-type AuthUser = { id: string; email?: string; created_at: string; last_sign_in_at?: string | null };
+type AuthUser = {
+  id: string;
+  email?: string;
+  email_confirmed_at?: string | null;
+  created_at: string;
+  last_sign_in_at?: string | null;
+};
 async function allUsers(db: Db): Promise<AuthUser[]> {
   const out: AuthUser[] = [];
   for (let page = 1; page <= 50; page++) {
@@ -228,6 +234,7 @@ export const adminListUsers = createServerFn({ method: "POST" })
           createdAt: u.created_at,
           lastSignIn: u.last_sign_in_at ?? null,
           roles: roleMap.get(u.id) ?? [],
+          confirmed: Boolean(u.email_confirmed_at),
           suspended: susp.get(u.id) ?? null,
           membership: m
             ? {
@@ -493,5 +500,15 @@ export const adminSetFeatured = createServerFn({ method: "POST" })
           .eq("id", id),
       ),
     );
+    return { ok: true };
+  });
+
+export const confirmUserEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) => uuid.parse(d))
+  .handler(async ({ data: userId, context }) => {
+    const db = await adminDb(context);
+    const { error } = await db.auth.admin.updateUserById(userId, { email_confirm: true });
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
