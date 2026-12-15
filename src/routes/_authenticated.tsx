@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -16,5 +16,27 @@ export const Route = createFileRoute("/_authenticated")({
     if (error || !user) throw redirect({ to: "/auth" });
     return { user };
   },
-  component: () => <Outlet />,
+  component: AuthenticatedLayout,
 });
+
+function AuthenticatedLayout() {
+  return (
+    <>
+      <div className="border-b bg-background/80 px-4 py-2 text-sm backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+          <button
+            type="button"
+            onClick={() => window.history.back()}
+            className="text-muted-foreground underline-offset-4 hover:underline"
+          >
+            ← Back
+          </button>
+          <Link to="/" className="text-muted-foreground underline-offset-4 hover:underline">
+            Home
+          </Link>
+        </div>
+      </div>
+      <Outlet />
+    </>
+  );
+}
