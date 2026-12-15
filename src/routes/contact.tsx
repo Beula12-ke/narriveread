@@ -4,7 +4,7 @@ import { Mail, Send, CheckCircle } from "lucide-react";
 import { Marketplace } from "@/components/marketplace";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
-import { supabase } from "@/integrations/supabase/client";
+import { submitContact } from "@/lib/contact.functions";
 
 export const Route = createFileRoute("/contact")({
   head: () =>
@@ -24,10 +24,14 @@ function Contact() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("sending");
-    const { error } = await supabase
-      .from("contact_messages")
-      .insert({ name: name.trim(), email: email.trim(), message: message.trim() });
-    setStatus(error ? "error" : "sent");
+    try {
+      await submitContact({
+        data: { name: name.trim(), email: email.trim(), message: message.trim() },
+      });
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
   }
 
   return (
