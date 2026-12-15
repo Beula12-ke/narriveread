@@ -109,6 +109,15 @@ function PlayerView({
   progress: { chapter_id: string | null; position_seconds: number; playback_rate: number } | null;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
+  useEffect(() => {
+    void (async () => {
+      try {
+        await supabase.rpc("increment_read_count", { _book_id: book.id });
+      } catch {
+        // silent — read count is best-effort
+      }
+    })();
+  }, [book.id]);
   const startChapter = chapters.find((c) => c.id === progress?.chapter_id) ?? chapters[0]!;
   const [currentId, setCurrentId] = useState(startChapter.id);
   const [queue, setQueue] = useState<string[]>(() =>

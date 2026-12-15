@@ -506,6 +506,7 @@ export type Database = {
       };
       is_active_member: { Args: { _user_id: string }; Returns: boolean };
       is_featured_cover: { Args: { _path: string }; Returns: boolean };
+      increment_read_count: { Args: { _book_id: string }; Returns: never };
       record_reading_activity: { Args: never; Returns: never };
     };
     Enums: {
