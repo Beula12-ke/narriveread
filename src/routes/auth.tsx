@@ -28,14 +28,21 @@ function Auth() {
   const navigate = useNavigate();
   const { user } = useAccount();
   useEffect(() => {
-    if (user) void navigate({ to: "/library", replace: true });
+    if (!user) return;
+    void (async () => {
+      const { data: roles } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id);
+      const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+      void navigate({ to: isAdmin ? "/admin" : "/library", replace: true });
+    })();
   }, [user, navigate]);
 
-  // Full reload guarantees account-provider picks up the new Supabase session.
   async function finishAuth(userId: string) {
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
     const isAdmin = (roles ?? []).some((r) => r.role === "admin");
-    window.location.href = isAdmin ? "/admin" : "/library";
+    await navigate({ to: isAdmin ? "/admin" : "/library" });
   }
 
   async function handleSignIn(e: FormEvent) {
