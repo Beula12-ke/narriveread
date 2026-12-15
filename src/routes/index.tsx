@@ -24,6 +24,8 @@ import {
   PricingCards,
   DemoLabel,
 } from "@/components/marketplace";
+import { ContinueListening } from "@/components/continue-listening";
+import { useAccount } from "@/components/account-provider";
 import { catalog, genres, type CatalogBook } from "@/lib/catalog";
 import { pageHead } from "@/lib/page-head";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -47,6 +49,7 @@ function Index() {
   const [book, setBook] = useState<CatalogBook | null>(null);
   const [featured, setFeatured] = useState(0);
   const pageRef = useRef<HTMLDivElement>(null);
+  const { user } = useAccount();
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) =>
@@ -134,6 +137,7 @@ function Index() {
             </p>
           </div>
         </section>
+        {user ? <ContinueListening /> : null}
         <section className="featured-band reveal">
           <div className="section-heading">
             <div>

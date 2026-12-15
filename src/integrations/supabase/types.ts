@@ -461,6 +461,20 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      continue_listening: {
+        Args: { _limit?: number };
+        Returns: {
+          author: string;
+          book_id: string;
+          chapter_id: string | null;
+          cover_url: string;
+          duration_seconds: number | null;
+          position_seconds: number;
+          progress_pct: number;
+          title: string;
+          updated_at: string;
+        }[];
+      };
       featured_books: {
         Args: never;
         Returns: {
