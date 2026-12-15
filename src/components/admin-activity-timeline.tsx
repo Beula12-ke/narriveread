@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { formatDistanceToNow } from "date-fns";
 
 type Row = {
   created_at: string;
@@ -9,6 +8,16 @@ type Row = {
   target_type: string;
   target_id: string;
 };
+
+function timeAgo(iso: string): string {
+  const s = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h / 24)}d ago`;
+}
 
 export function AdminActivityTimeline() {
   const { data, isLoading } = useQuery({
@@ -37,9 +46,7 @@ export function AdminActivityTimeline() {
             <span className="font-medium">{row.actor_email || "system"}</span>{" "}
             <span className="text-muted-foreground">{row.action}</span>{" "}
             <span>{row.target_type}</span>{" "}
-            <span className="text-xs text-muted-foreground">
-              · {formatDistanceToNow(new Date(row.created_at), { addSuffix: true })}
-            </span>
+            <span className="text-xs text-muted-foreground">· {timeAgo(row.created_at)}</span>
           </li>
         ))}
       </ul>
