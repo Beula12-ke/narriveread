@@ -1,5 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { useAccount } from "@/components/account-provider";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
@@ -18,77 +19,98 @@ export const Route = createFileRoute("/auth")({
 
 function Auth() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState(false);
+  const [siEmail, setSiEmail] = useState("");
+  const [siPassword, setSiPassword] = useState("");
+  const [suEmail, setSuEmail] = useState("");
+  const [suPassword, setSuPassword] = useState("");
+  const [suDisplayName, setSuDisplayName] = useState("");
   const navigate = useNavigate();
   const { user } = useAccount();
   useEffect(() => {
     if (user) void navigate({ to: "/library", replace: true });
   }, [user, navigate]);
-  const showMessage = (text: string, failed = false) => {
-    setMessage(text);
-    setError(failed);
-  };
-  async function submit(e: FormEvent) {
+
+  // Full reload guarantees account-provider picks up the new Supabase session.
+  async function finishAuth(userId: string) {
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+    window.location.href = isAdmin ? "/admin" : "/library";
+  }
+
+  async function handleSignIn(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
-    showMessage("");
     try {
-      const result =
-        mode === "signin"
-          ? await supabase.auth.signInWithPassword({ email, password })
-          : await supabase.auth.signUp({
-              email,
-              password,
-              options: { emailRedirectTo: window.location.origin },
-            });
-      if (result.error) {
-        showMessage(result.error.message, true);
-        return;
-      }
-      if (result.data.session) await navigate({ to: "/library" });
-      else showMessage("Check your email to confirm your account.");
-    } catch {
-      showMessage("Unable to connect. Please try again.", true);
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: siEmail.trim().toLowerCase(),
+        password: siPassword,
+      });
+      if (error) throw error;
+      if (!data.user) throw new Error("Sign in failed");
+      toast.success("Signed in");
+      await finishAuth(data.user.id);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Sign in failed");
     } finally {
       setBusy(false);
     }
   }
-  async function forgotPassword() {
-    if (!email.trim()) {
-      showMessage("Enter your email first, then tap Forgot password.");
+
+  async function handleSignUp(e: FormEvent) {
+    e.preventDefault();
+    if (suPassword.length < 8) {
+      toast.error("Password must be at least 8 characters");
       return;
     }
     setBusy(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset-password`,
+      const { data, error } = await supabase.auth.signUp({
+        email: suEmail.trim().toLowerCase(),
+        password: suPassword,
+        options: {
+          data: { display_name: suDisplayName.trim() },
+          emailRedirectTo: `${window.location.origin}/`,
+        },
       });
-      showMessage(error?.message ?? "Check your email for a password reset link.", Boolean(error));
-    } catch {
-      showMessage("Unable to send the reset link. Please try again.", true);
+      if (error) throw error;
+      if (data.session && data.user) {
+        toast.success("Account created");
+        await finishAuth(data.user.id);
+        return;
+      }
+      toast.success("Account created. Check your email to confirm, then sign in.", {
+        duration: 6000,
+      });
+      setSiEmail(suEmail.trim().toLowerCase());
+      setMode("signin");
+      setSuEmail("");
+      setSuPassword("");
+      setSuDisplayName("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Sign up failed");
     } finally {
       setBusy(false);
     }
   }
+
   async function google() {
     setBusy(true);
-    showMessage("");
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: `${window.location.origin}/auth` },
       });
-      if (error) showMessage(error.message, true);
-    } catch {
-      showMessage("Unable to sign in with Google. Please try again.", true);
+      if (error) throw error;
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Unable to sign in with Google. Please try again.",
+      );
     } finally {
       setBusy(false);
     }
   }
+
   return (
     <main className="auth-page">
       <div className="auth-wrap">
@@ -105,10 +127,7 @@ function Auth() {
               aria-selected={mode === "signin"}
               aria-controls="account-form"
               className={mode === "signin" ? "auth-tab active" : "auth-tab"}
-              onClick={() => {
-                setMode("signin");
-                showMessage("");
-              }}
+              onClick={() => setMode("signin")}
             >
               Sign in
             </Button>
@@ -118,63 +137,87 @@ function Auth() {
               aria-selected={mode === "signup"}
               aria-controls="account-form"
               className={mode === "signup" ? "auth-tab active" : "auth-tab"}
-              onClick={() => {
-                setMode("signup");
-                showMessage("");
-              }}
+              onClick={() => setMode("signup")}
             >
               Create account
             </Button>
           </div>
-          <form id="account-form" className="auth-form" onSubmit={submit}>
-            <label className="form-field" htmlFor="email">
-              Email
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <label className="form-field" htmlFor="password">
-              Password
-              <Input
-                id="password"
-                type="password"
-                minLength={6}
-                autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-            <div className="auth-actions">
-              <Button variant="studio" className="w-full" disabled={busy}>
-                {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
-              </Button>
-              {mode === "signin" && (
-                <Button
-                  type="button"
-                  variant="link"
-                  className="forgot-link"
-                  disabled={busy}
-                  onClick={forgotPassword}
-                >
-                  Forgot password?
+          {mode === "signin" ? (
+            <form id="account-form" className="auth-form" onSubmit={handleSignIn}>
+              <label className="form-field" htmlFor="si-email">
+                Email
+                <Input
+                  id="si-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={siEmail}
+                  onChange={(e) => setSiEmail(e.target.value)}
+                />
+              </label>
+              <label className="form-field" htmlFor="si-password">
+                Password
+                <Input
+                  id="si-password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={siPassword}
+                  onChange={(e) => setSiPassword(e.target.value)}
+                />
+              </label>
+              <div className="auth-actions">
+                <Button variant="studio" className="w-full" disabled={busy}>
+                  {busy ? "Signing in…" : "Sign in"}
                 </Button>
-              )}
-            </div>
-            {message && (
-              <p
-                role={error ? "alert" : "status"}
-                className={`form-message ${error ? "form-error" : ""}`}
-              >
-                {message}
-              </p>
-            )}
-          </form>
+                <Button variant="link" className="forgot-link" disabled={busy} asChild>
+                  <Link to="/reset-password">Forgot password?</Link>
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <form id="account-form" className="auth-form" onSubmit={handleSignUp}>
+              <label className="form-field" htmlFor="su-name">
+                Display name
+                <Input
+                  id="su-name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  value={suDisplayName}
+                  onChange={(e) => setSuDisplayName(e.target.value)}
+                />
+              </label>
+              <label className="form-field" htmlFor="su-email">
+                Email
+                <Input
+                  id="su-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={suEmail}
+                  onChange={(e) => setSuEmail(e.target.value)}
+                />
+              </label>
+              <label className="form-field" htmlFor="su-password">
+                Password (min 8 characters)
+                <Input
+                  id="su-password"
+                  type="password"
+                  minLength={8}
+                  autoComplete="new-password"
+                  required
+                  value={suPassword}
+                  onChange={(e) => setSuPassword(e.target.value)}
+                />
+              </label>
+              <div className="auth-actions">
+                <Button variant="studio" className="w-full" disabled={busy}>
+                  {busy ? "Creating account…" : "Create account"}
+                </Button>
+              </div>
+            </form>
+          )}
           <div className="auth-divider">
             <span>OR</span>
           </div>
