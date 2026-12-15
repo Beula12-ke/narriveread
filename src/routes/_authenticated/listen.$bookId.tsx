@@ -24,18 +24,6 @@ export const Route = createFileRoute("/_authenticated/listen/$bookId")({
 type Chapter = { id: string; title: string; position: number; duration_seconds: number };
 type Sleep = null | { until: number } | "chapter";
 
-let activityRecorded = false;
-// Call after the audio has been playing for >5 seconds (once per session)
-async function recordActivity() {
-  if (activityRecorded) return;
-  try {
-    await supabase.rpc("record_reading_activity");
-    activityRecorded = true;
-  } catch {
-    // silent — streak is best-effort
-  }
-}
-
 function Player() {
   const { user } = Route.useRouteContext();
   const { bookId } = Route.useParams();
@@ -118,6 +106,16 @@ function PlayerView({
       }
     })();
   }, [book.id]);
+  const activityRecorded = useRef(false);
+  const recordActivity = async () => {
+    if (activityRecorded.current) return;
+    activityRecorded.current = true;
+    try {
+      await supabase.rpc("record_reading_activity");
+    } catch {
+      // best-effort
+    }
+  };
   const startChapter = chapters.find((c) => c.id === progress?.chapter_id) ?? chapters[0]!;
   const [currentId, setCurrentId] = useState(startChapter.id);
   const [queue, setQueue] = useState<string[]>(() =>
