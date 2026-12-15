@@ -64,7 +64,7 @@ export function ContinueListening() {
               <div className="p-3">
                 <p className="line-clamp-1 text-sm font-medium">{item.title}</p>
                 <p className="line-clamp-1 text-xs text-muted-foreground">
-                  {item.author || "Unknown"} · {item.progress_pct}%
+                  {item.author || "Unknown"} · {Math.round(item.progress_pct)}%
                 </p>
               </div>
             </Link>
