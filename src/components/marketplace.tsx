@@ -5,6 +5,7 @@ import {
   Search,
   Bell,
   LogIn,
+  LogOut,
   Headphones,
   Heart,
   Play,
@@ -17,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/account-provider";
 import { catalog, plans, type CatalogBook } from "@/lib/catalog";
+import { supabase } from "@/integrations/supabase/client";
 
 export function Marketplace({ children }: { children: ReactNode }) {
   const { user } = useAccount();
@@ -88,11 +90,26 @@ export function Marketplace({ children }: { children: ReactNode }) {
             <Button variant="marketGold" asChild>
               <Link to="/library">Library</Link>
             </Button>
-            <Button variant="marketGhost" size="icon" asChild title={user ? "Account" : "Sign in"}>
-              <Link to={user ? "/account" : "/auth"} aria-label={user ? "Account" : "Sign in"}>
-                <LogIn />
-              </Link>
-            </Button>
+            {user ? (
+              <Button
+                variant="marketGhost"
+                size="icon"
+                title="Sign out"
+                aria-label="Sign out"
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  window.location.href = "/";
+                }}
+              >
+                <LogOut />
+              </Button>
+            ) : (
+              <Button variant="marketGhost" size="icon" asChild title="Sign in">
+                <Link to="/auth" aria-label="Sign in">
+                  <LogIn />
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
         {notice && (

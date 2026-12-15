@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -37,6 +37,18 @@ const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-
 function AdminDashboard() {
   const { user } = Route.useRouteContext();
   const roles = useRoles(user.id);
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await supabase.auth.signOut();
+      await navigate({ to: "/auth", replace: true });
+    } finally {
+      setSigningOut(false);
+    }
+  }
   if (roles.isLoading)
     return (
       <StudioShell wide>
@@ -62,6 +74,9 @@ function AdminDashboard() {
         <div className="flex flex-wrap gap-2">
           <Button variant="studio" asChild>
             <Link to="/admin/library">Books, uploads & approvals</Link>
+          </Button>
+          <Button variant="outline" onClick={handleSignOut} disabled={signingOut}>
+            {signingOut ? "Signing out…" : "Sign out"}
           </Button>
         </div>
       </div>

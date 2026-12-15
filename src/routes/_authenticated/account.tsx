@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { BookOpen, Headphones, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,18 @@ const when = (d: string) => new Date(d).toLocaleDateString();
 function Activity() {
   const { user } = Route.useRouteContext();
   const roles = useRoles(user.id);
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await supabase.auth.signOut();
+      await navigate({ to: "/auth", replace: true });
+    } finally {
+      setSigningOut(false);
+    }
+  }
   const profile = useQuery({
     queryKey: ["profile", user.id],
     queryFn: async () => {
@@ -178,6 +190,9 @@ function Activity() {
           )}
           <Button variant="studioNav" asChild>
             <Link to="/profile">Edit profile</Link>
+          </Button>
+          <Button variant="outline" onClick={handleSignOut} disabled={signingOut}>
+            {signingOut ? "Signing out…" : "Sign out"}
           </Button>
         </div>
       </div>
