@@ -128,6 +128,14 @@ function Activity() {
     .slice(0, 8);
   const plan = membership.data?.subscription_plans as { name: string } | null | undefined;
   const r = roles.data;
+  const prefsRaw = profile.data?.preferences;
+  const prefs: Record<string, unknown> =
+    prefsRaw && typeof prefsRaw === "object" && !Array.isArray(prefsRaw)
+      ? (prefsRaw as Record<string, unknown>)
+      : {};
+  const streak = Number(prefs["streak_days"] ?? 0);
+  const lastRead =
+    typeof prefs["last_read_date"] === "string" ? prefs["last_read_date"] : undefined;
 
   return (
     <StudioShell wide>
@@ -173,6 +181,16 @@ function Activity() {
           </Button>
         </div>
       </div>
+
+      {streak > 0 ? (
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <p className="text-sm text-muted-foreground">Reading streak</p>
+          <p className="text-2xl font-semibold">
+            {streak} day{streak === 1 ? "" : "s"}
+          </p>
+          {lastRead ? <p className="text-xs text-muted-foreground">Last read: {lastRead}</p> : null}
+        </div>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section
