@@ -5,7 +5,19 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "@/components/brand";
+import { AddToList } from "@/components/add-to-list";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageHead } from "@/lib/page-head";
@@ -20,11 +32,69 @@ export const Route = createFileRoute("/_authenticated/lists")({
   component: Lists,
 });
 
+type ListRowData = { id: string; name: string; is_public: boolean };
+
+function ListRow({ list, onUpdated }: { list: ListRowData; onUpdated: () => void }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(list.name);
+
+  async function save() {
+    const { error } = await supabase.from("reading_lists").update({ name }).eq("id", list.id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("List renamed");
+    setEditing(false);
+    onUpdated();
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      {editing ? (
+        <>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="rounded border px-2 py-1 text-sm"
+            aria-label="List name"
+          />
+          <Button size="sm" onClick={save}>
+            Save
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setEditing(false);
+              setName(list.name);
+            }}
+          >
+            Cancel
+          </Button>
+        </>
+      ) : (
+        <>
+          <span className="font-medium">{list.name}</span>
+          <button
+            type="button"
+            className="text-xs text-muted-foreground hover:underline"
+            onClick={() => setEditing(true)}
+          >
+            Rename
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Lists() {
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
   const [newList, setNewList] = useState("");
   const link = useServerFn(getBookLink);
+  const refreshLists = () => void qc.invalidateQueries({ queryKey: ["reading-lists"] });
 
   const lists = useQuery({
     staleTime: 30_000,
@@ -33,7 +103,7 @@ function Lists() {
       const { data, error } = await supabase
         .from("reading_lists")
         .select(
-          "id,name,created_at,reading_list_items(book_id,added_at,books(id,title,author,format,kind,file_size,status))",
+          "id,name,is_public,created_at,reading_list_items(book_id,added_at,books(id,title,author,format,kind,file_size,status))",
         )
         .order("created_at");
       if (error) throw error;
@@ -68,18 +138,6 @@ function Lists() {
       void qc.invalidateQueries({ queryKey: ["reading-lists"] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not remove this book."),
-  });
-
-  const deleteList = useMutation({
-    mutationFn: async (listId: string) => {
-      const { error } = await supabase.from("reading_lists").delete().eq("id", listId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success("List deleted.");
-      void qc.invalidateQueries({ queryKey: ["reading-lists"] });
-    },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not delete the list."),
   });
 
   async function open(id: string) {
@@ -146,11 +204,65 @@ function Lists() {
             );
             return (
               <section key={list.id} className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-semibold">{list.name}</h2>
-                  <Button variant="ghost" size="sm" onClick={() => deleteList.mutate(list.id)}>
-                    Delete list
-                  </Button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <ListRow list={list} onUpdated={refreshLists} />
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        const { error } = await supabase
+                          .from("reading_lists")
+                          .update({ is_public: !list.is_public })
+                          .eq("id", list.id);
+                        if (error) {
+                          toast.error(error.message);
+                          return;
+                        }
+                        toast.success(
+                          list.is_public ? "List is now private" : "List is now public",
+                        );
+                        refreshLists();
+                      }}
+                    >
+                      {list.is_public ? "Make private" : "Make public"}
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button size="sm" variant="destructive">
+                          Delete
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete this list?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            The list and its saved books will be removed. Books themselves are not
+                            deleted.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={async () => {
+                              const { error } = await supabase
+                                .from("reading_lists")
+                                .delete()
+                                .eq("id", list.id);
+                              if (error) {
+                                toast.error(error.message);
+                                return;
+                              }
+                              toast.success("List deleted");
+                              refreshLists();
+                            }}
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
                 </div>
                 <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
                   {items.map(
@@ -169,7 +281,8 @@ function Lists() {
                                 : item.books.format.toUpperCase()}
                             </p>
                           </div>
-                          <div className="flex gap-1">
+                          <div className="flex flex-wrap items-center gap-1">
+                            <AddToList bookId={item.book_id} />
                             {item.books.status === "ready" &&
                               (item.books.kind === "audiobook" ? (
                                 <Button variant="studio" size="sm" asChild>

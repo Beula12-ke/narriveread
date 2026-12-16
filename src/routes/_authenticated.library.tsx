@@ -5,6 +5,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "@/components/brand";
+import { AddToList } from "@/components/add-to-list";
+import { DownloadBook } from "@/components/download-book";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -249,7 +251,8 @@ function Library() {
                         />
                       </div>
                     </div>
-                    <div className="flex gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <AddToList bookId={b.id} />
                       {b.kind === "audiobook" ? (
                         <Button variant="studio" size="sm" asChild>
                           <Link to="/listen/$bookId" params={{ bookId: b.id }} preload="intent">
@@ -261,9 +264,7 @@ function Library() {
                           <Button variant="studio" size="sm" onClick={() => void open(b.id, false)}>
                             Read
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => void open(b.id, true)}>
-                            Download
-                          </Button>
+                          <DownloadBook bookId={b.id} kind={b.kind} />
                         </>
                       )}
                       <Button

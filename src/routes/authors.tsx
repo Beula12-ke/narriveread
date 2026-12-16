@@ -57,7 +57,11 @@ function Authors() {
               <div className="author-card-head">
                 <span className={`author-avatar cover-${b.cover}`}>{b.initials}</span>
                 <div>
-                  <h2>{b.author}</h2>
+                  <h2>
+                    <Link to="/explore" search={{ author: b.author }} className="hover:underline">
+                      {b.author}
+                    </Link>
+                  </h2>
                   <p>1 book · {b.genre}</p>
                 </div>
               </div>

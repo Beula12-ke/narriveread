@@ -22,6 +22,7 @@ import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedListsRouteImport } from './routes/_authenticated/lists'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated.profile'
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
+import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminLibraryRouteImport } from './routes/_authenticated.admin.library'
 import { Route as AuthenticatedListenBookIdRouteImport } from './routes/_authenticated/listen.$bookId'
@@ -91,6 +92,11 @@ const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({
   path: '/studio',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ListsListIdRoute = ListsListIdRouteImport.update({
+  id: '/lists/$listId',
+  path: '/lists/$listId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/lists': typeof AuthenticatedListsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/studio': typeof AuthenticatedStudioRoute
+  '/lists/$listId': typeof ListsListIdRoute
   '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/listen/$bookId': typeof AuthenticatedListenBookIdRoute
   '/studio/$bookId': typeof AuthenticatedStudioBookIdRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/lists': typeof AuthenticatedListsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/studio': typeof AuthenticatedStudioRoute
+  '/lists/$listId': typeof ListsListIdRoute
   '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/listen/$bookId': typeof AuthenticatedListenBookIdRoute
   '/studio/$bookId': typeof AuthenticatedStudioBookIdRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/_authenticated/lists': typeof AuthenticatedListsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
+  '/lists/$listId': typeof ListsListIdRoute
   '/_authenticated/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/_authenticated/listen/$bookId': typeof AuthenticatedListenBookIdRoute
   '/_authenticated/studio_/$bookId': typeof AuthenticatedStudioBookIdRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/profile'
     | '/studio'
+    | '/lists/$listId'
     | '/admin/library'
     | '/listen/$bookId'
     | '/studio/$bookId'
@@ -204,6 +214,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/profile'
     | '/studio'
+    | '/lists/$listId'
     | '/admin/library'
     | '/listen/$bookId'
     | '/studio/$bookId'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lists'
     | '/_authenticated/profile'
     | '/_authenticated/studio'
+    | '/lists/$listId'
     | '/_authenticated/admin/library'
     | '/_authenticated/listen/$bookId'
     | '/_authenticated/studio_/$bookId'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ListsListIdRoute: typeof ListsListIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -333,6 +346,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudioRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/lists/$listId': {
+      id: '/lists/$listId'
+      path: '/lists/$listId'
+      fullPath: '/lists/$listId'
+      preLoaderRoute: typeof ListsListIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/admin'
@@ -401,6 +421,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ListsListIdRoute: ListsListIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

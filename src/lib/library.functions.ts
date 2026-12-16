@@ -312,5 +312,8 @@ export const getBookLink = createServerFn({ method: "POST" })
       },
       secret,
     );
-    return { url: `${baseUrl}/download.php?t=${encodeURIComponent(token)}` };
+    return {
+      url: `${baseUrl}/download.php?t=${encodeURIComponent(token)}`,
+      filename: name,
+    };
   });
