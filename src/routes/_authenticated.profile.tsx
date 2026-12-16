@@ -138,6 +138,7 @@ function ContributorAccess({ userId }: { userId: string }) {
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState("");
   const app = useQuery({
+    staleTime: 30_000,
     queryKey: ["contributor-application", userId],
     queryFn: async () => {
       const { data } = await supabase

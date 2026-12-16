@@ -3,12 +3,15 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useNavigate,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Search } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { AccountProvider } from "@/components/account-provider";
@@ -68,6 +71,61 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         </div>
       </div>
     </div>
+  );
+}
+
+export function HeaderSearch() {
+  const navigate = useNavigate();
+  const routerQ = useRouterState({ select: (s) => String(s.location.search?.q ?? "") });
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [q, setQ] = useState(routerQ);
+  const [debounced, setDebounced] = useState("");
+
+  useEffect(() => {
+    if (document.activeElement !== inputRef.current) setQ(routerQ);
+  }, [routerQ]);
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(q.trim()), 300);
+    return () => clearTimeout(id);
+  }, [q]);
+
+  useEffect(() => {
+    if (debounced === "") return;
+    void navigate({
+      to: "/explore",
+      search: (prev) => ({ ...prev, q: debounced }),
+      replace: true,
+    });
+  }, [debounced, navigate]);
+
+  function submit() {
+    const value = q.trim();
+    void navigate({
+      to: "/explore",
+      search: (prev) => ({ ...prev, q: value }),
+      replace: true,
+    });
+  }
+
+  return (
+    <form
+      className="market-search"
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit();
+      }}
+    >
+      <Search size={16} />
+      <input
+        ref={inputRef}
+        value={q}
+        onChange={(event) => setQ(event.target.value)}
+        aria-label="Search title or author"
+        placeholder="Search title, author..."
+      />
+    </form>
   );
 }
 

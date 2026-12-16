@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useCoverUrls } from "@/lib/covers";
+import { CoverImage } from "@/components/cover-image";
 import { Headphones } from "lucide-react";
 
 type ContinueItem = {
@@ -47,16 +48,11 @@ export function ContinueListening() {
               key={item.book_id}
               to="/listen/$bookId"
               params={{ bookId: item.book_id }}
+              preload="intent"
               className="group block overflow-hidden rounded-lg border bg-card transition hover:shadow-md"
             >
               <div className="relative aspect-[2/3] bg-muted">
-                {src ? (
-                  <img src={src} alt={item.title} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
-                    No cover
-                  </div>
-                )}
+                <CoverImage src={src} title={item.title} className="h-full w-full" />
                 <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/30">
                   <div className="h-full bg-primary" style={{ width: `${item.progress_pct}%` }} />
                 </div>

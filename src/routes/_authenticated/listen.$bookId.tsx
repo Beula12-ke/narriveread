@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Headphones, Moon, Pause, Play, Redo2, SkipBack, SkipForward, Undo2 } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { StarRating } from "@/components/rating";
 import { StudioShell } from "@/components/studio-shell";
 import { pageHead } from "@/lib/page-head";
 import { useCoverUrls } from "@/lib/covers";
@@ -166,7 +168,9 @@ function PlayerView({
         if (live) setUrl(r.url);
       })
       .catch((e) => {
-        if (live) setError(e instanceof Error ? e.message : "Could not load this chapter.");
+        const message = e instanceof Error ? e.message : "Could not load this chapter.";
+        if (live) setError(message);
+        toast.error(message);
       });
     return () => {
       live = false;
@@ -218,6 +222,43 @@ function PlayerView({
     const idx = chapters.findIndex((c) => c.id === currentId);
     if (idx > 0) goTo(chapters[idx - 1]!.id);
   }, [chapters, currentId, goTo]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      )
+        return;
+      if (event.code === "Space") {
+        event.preventDefault();
+        if (playing) pause();
+        else play();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        if (event.shiftKey) prev();
+        else seekBy(-15);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        if (event.shiftKey) next();
+        else seekBy(30);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setRate((value) => Math.min(2, Math.round((value + 0.25) * 4) / 4));
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setRate((value) => Math.max(0.75, Math.round((value - 0.25) * 4) / 4));
+      } else if (event.key.toLowerCase() === "m") {
+        if (audio.current) audio.current.muted = !audio.current.muted;
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [playing, pause, play, seekBy, prev, next]);
 
   // Sleep timer
   useEffect(() => {
@@ -304,6 +345,7 @@ function PlayerView({
               Chapter {chapters.indexOf(current) + 1} of {chapters.length}:{" "}
               <span className="font-medium">{current.title}</span>
             </p>
+            <StarRating bookId={book.id} className="mt-2" />
           </div>
           <audio
             ref={audio}
@@ -478,6 +520,9 @@ function PlayerView({
               </span>
             )}
           </div>
+          <p className="text-center text-xs text-muted-foreground">
+            Space play/pause · ← → skip 15s/30s · Shift + ←/→ chapters · ↑ ↓ speed · M mute
+          </p>
         </div>
       </section>
 

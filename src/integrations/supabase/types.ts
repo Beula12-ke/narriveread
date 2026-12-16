@@ -190,6 +190,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      book_ratings: {
+        Row: {
+          book_id: string;
+          created_at: string;
+          rating: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          book_id: string;
+          created_at?: string;
+          rating: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          book_id?: string;
+          created_at?: string;
+          rating?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       contact_messages: {
         Row: {
           created_at: string;
@@ -508,6 +532,29 @@ export type Database = {
       is_featured_cover: { Args: { _path: string }; Returns: boolean };
       increment_read_count: { Args: { _book_id: string }; Returns: never };
       record_reading_activity: { Args: never; Returns: never };
+      recommended_books: {
+        Args: { _limit?: number };
+        Returns: {
+          id: string;
+          title: string;
+          author: string;
+          cover_url: string | null;
+          kind: string | null;
+        }[];
+      };
+      notifications: {
+        Args: never;
+        Returns: {
+          body: string | null;
+          id: string;
+          read: boolean;
+          title: string;
+        }[];
+      };
+      user_stats: {
+        Args: never;
+        Returns: Record<string, number | string | boolean | null>;
+      };
     };
     Enums: {
       app_role: "admin" | "user" | "contributor";

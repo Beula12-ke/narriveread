@@ -46,6 +46,7 @@ type Item = {
 
 const adminQuery = (uid: string) =>
   queryOptions({
+    staleTime: 30_000,
     queryKey: ["is-admin", uid],
     queryFn: async () => {
       const { data } = await supabase.rpc("has_role", { _user_id: uid, _role: "admin" });
@@ -65,7 +66,10 @@ function titleFromName(name: string) {
 
 function AdminLibrary() {
   const { user } = Route.useRouteContext();
-  const { data: isAdmin, isLoading } = useQuery(adminQuery(user.id));
+  const { data: isAdmin, isLoading } = useQuery({
+    ...adminQuery(user.id),
+    staleTime: 30_000,
+  });
   if (isLoading)
     return (
       <Shell>
@@ -128,6 +132,7 @@ function formatGb(bytes: number) {
 function StoragePanel() {
   const statsFn = useServerFn(storageStats);
   const { data, error, refetch, isFetching } = useQuery({
+    staleTime: 30_000,
     queryKey: ["storage-stats"],
     queryFn: () => statsFn({}),
   });
@@ -441,6 +446,7 @@ function BookList() {
   const qc = useQueryClient();
   const save = useServerFn(updateBook);
   const { data, error } = useQuery({
+    staleTime: 30_000,
     queryKey: ["admin-books", search, page],
     queryFn: async () => {
       let q = supabase
@@ -625,7 +631,11 @@ function ReviewQueue() {
   const qc = useQueryClient();
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
-  const { data, error } = useQuery({ queryKey: ["review-queue"], queryFn: () => listFn({}) });
+  const { data, error } = useQuery({
+    staleTime: 30_000,
+    queryKey: ["review-queue"],
+    queryFn: () => listFn({}),
+  });
   async function decide(bookId: string, approve: boolean) {
     setMsg("");
     try {
@@ -668,7 +678,7 @@ function ReviewQueue() {
               </div>
               {b.kind === "audiobook" ? (
                 <Button variant="studioNav" size="sm" asChild>
-                  <Link to="/listen/$bookId" params={{ bookId: b.id }}>
+                  <Link to="/listen/$bookId" params={{ bookId: b.id }} preload="intent">
                     Listen
                   </Link>
                 </Button>
@@ -725,6 +735,7 @@ function ContributorRequests() {
   const qc = useQueryClient();
   const [msg, setMsg] = useState("");
   const { data, error } = useQuery({
+    staleTime: 30_000,
     queryKey: ["contributor-requests"],
     queryFn: () => listFn({}),
   });

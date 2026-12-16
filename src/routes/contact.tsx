@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, Send, CheckCircle } from "lucide-react";
 import { Marketplace } from "@/components/marketplace";
@@ -28,9 +29,16 @@ function Contact() {
       await submitContact({
         data: { name: name.trim(), email: email.trim(), message: message.trim() },
       });
+      setName("");
+      setEmail("");
+      setMessage("");
       setStatus("sent");
-    } catch {
+      toast.success("Message sent. Thank you!");
+    } catch (error) {
       setStatus("error");
+      toast.error(
+        error instanceof Error ? error.message : "Couldn't send your message. Please try again.",
+      );
     }
   }
 

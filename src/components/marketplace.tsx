@@ -2,8 +2,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BookOpen,
-  Search,
-  Bell,
   LogIn,
   LogOut,
   Headphones,
@@ -17,6 +15,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAccount } from "@/components/account-provider";
+import { HeaderSearch } from "@/routes/__root";
+import { NotificationBell } from "@/components/notification-bell";
 import { catalog, plans, type CatalogBook } from "@/lib/catalog";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -24,7 +24,7 @@ export function Marketplace({ children }: { children: ReactNode }) {
   const { user } = useAccount();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [menu, setMenu] = useState(false);
-  const [notice, setNotice] = useState(false);
+
   return (
     <div className="market-page">
       <header className="market-header">
@@ -66,24 +66,9 @@ export function Marketplace({ children }: { children: ReactNode }) {
               </Button>
             ))}
           </nav>
-          <form className="market-search" action="/explore">
-            <Search size={16} />
-            <input
-              name="q"
-              aria-label="Search title or author"
-              placeholder="Search title, author..."
-            />
-          </form>
+          <HeaderSearch />
           <div className="market-account">
-            <Button
-              variant="marketOutline"
-              size="icon"
-              aria-label="Notifications"
-              title="Notifications"
-              onClick={() => setNotice(!notice)}
-            >
-              <Bell />
-            </Button>
+            <NotificationBell />
             <Button variant="marketNavy" asChild>
               <Link to={user ? "/account" : "/auth"}>{user ? "My account" : "Listener"}</Link>
             </Button>
@@ -112,11 +97,6 @@ export function Marketplace({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
-        {notice && (
-          <div className="market-notice" role="status">
-            You have no new notifications.
-          </div>
-        )}
       </header>
       <main className="market-main">{children}</main>
       <footer className="market-footer">

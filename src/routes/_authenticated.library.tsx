@@ -2,10 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StarRatingInput } from "@/components/rating";
+import { CoverImage } from "@/components/cover-image";
 import { pageHead } from "@/lib/page-head";
 import { getBookLink } from "@/lib/library.functions";
 import { useCoverUrls, useRoles } from "@/lib/covers";
@@ -28,11 +32,11 @@ function Library() {
   const [page, setPage] = useState(0);
   const [kind, setKind] = useState<"all" | "ebook" | "audiobook">("all");
   const queryClient = useQueryClient();
-  const [msg, setMsg] = useState("");
   const link = useServerFn(getBookLink);
   const access = useRoles(user.id);
   const books = useQuery({
     enabled: Boolean(access.data?.member || access.data?.admin),
+    staleTime: 30_000,
     queryKey: ["books", search, page, kind],
     queryFn: async () => {
       let q = supabase
@@ -51,6 +55,7 @@ function Library() {
   });
   const covers = useCoverUrls(books.data?.rows.map((b) => b.cover_url) ?? []);
   const saved = useQuery({
+    staleTime: 30_000,
     queryKey: ["saved-books", user.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -61,9 +66,21 @@ function Library() {
       return new Set(data.map((r) => r.book_id));
     },
   });
+  const myRatings = useQuery({
+    staleTime: 30_000,
+    queryKey: ["my-ratings", user.id],
+    enabled: Boolean(access.data?.member || access.data?.admin),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("book_ratings")
+        .select("book_id,rating")
+        .eq("user_id", user.id);
+      if (error) throw error;
+      return Object.fromEntries(data.map((r) => [r.book_id, r.rating]));
+    },
+  });
 
   async function save(bookId: string) {
-    setMsg("");
     try {
       let { data: list } = await supabase
         .from("reading_lists")
@@ -86,18 +103,18 @@ function Library() {
       if (error && error.code !== "23505") throw error;
       void queryClient.invalidateQueries({ queryKey: ["saved-books"] });
       void queryClient.invalidateQueries({ queryKey: ["reading-lists"] });
+      toast.success("Saved to your books.");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Could not save this book.");
+      toast.error(e instanceof Error ? e.message : "Could not save this book.");
     }
   }
 
   async function open(id: string, download: boolean) {
-    setMsg("");
     try {
       const { url } = await link({ data: { bookId: id, download } });
       window.open(url, "_blank", "noopener");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Could not open this book.");
+      toast.error(e instanceof Error ? e.message : "Could not open this book.");
     }
   }
 
@@ -166,73 +183,130 @@ function Library() {
                 </Button>
               ))}
             </div>
-            {msg && (
-              <p role="alert" className="text-sm text-destructive">
-                {msg}
-              </p>
-            )}
-            <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
-              {books.data?.rows.map((b) => (
-                <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                  <div className="flex min-w-0 items-center gap-3">
-                    {covers.get(b.cover_url) ? (
-                      <img
-                        src={covers.get(b.cover_url)}
-                        alt=""
-                        className="h-14 w-10 rounded object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-14 w-10 items-center justify-center rounded bg-secondary text-muted-foreground">
-                        {b.kind === "audiobook" ? (
-                          <Headphones className="size-4" />
-                        ) : (
-                          <BookOpen className="size-4" />
-                        )}
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <p className="font-medium">{b.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {b.author || "Unknown author"} ·{" "}
-                        {b.kind === "audiobook"
-                          ? "Audiobook"
-                          : `${b.format.toUpperCase()} · ${(b.file_size / 1048576).toFixed(1)} MB`}
-                        {b.category ? ` · ${b.category}` : ""}
-                      </p>
+            {books.isLoading && !books.data ? (
+              <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <li key={i} className="flex flex-wrap items-center gap-3 p-4">
+                    <Skeleton className="h-14 w-10 shrink-0" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-1/3" />
+                      <Skeleton className="h-3 w-1/2" />
                     </div>
-                  </div>
-                  <div className="flex gap-1">
-                    {b.kind === "audiobook" ? (
-                      <Button variant="studio" size="sm" asChild>
-                        <Link to="/listen/$bookId" params={{ bookId: b.id }}>
-                          Listen
-                        </Link>
+                    <Skeleton className="h-8 w-24" />
+                  </li>
+                ))}
+              </ul>
+            ) : books.isError ? (
+              <div className="rounded-2xl border border-border bg-card p-6 text-center">
+                <p className="font-medium">Could not load your library.</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Check your connection and try again.
+                </p>
+                <div className="mt-4 flex justify-center">
+                  <Button variant="studioNav" onClick={() => void books.refetch()}>
+                    Try again
+                  </Button>
+                </div>
+              </div>
+            ) : books.data?.rows.length ? (
+              <ul className="divide-y divide-border rounded-2xl border border-border bg-card">
+                {books.data.rows.map((b) => (
+                  <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <div className="flex min-w-0 items-center gap-3">
+                      {covers.get(b.cover_url) ? (
+                        <CoverImage
+                          src={covers.get(b.cover_url)}
+                          title={b.title}
+                          className="h-14 w-10 rounded"
+                        />
+                      ) : (
+                        <div className="flex h-14 w-10 items-center justify-center rounded bg-secondary text-muted-foreground">
+                          {b.kind === "audiobook" ? (
+                            <Headphones className="size-4" />
+                          ) : (
+                            <BookOpen className="size-4" />
+                          )}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-medium">{b.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {b.author || "Unknown author"} ·{" "}
+                          {b.kind === "audiobook"
+                            ? "Audiobook"
+                            : `${b.format.toUpperCase()} · ${(b.file_size / 1048576).toFixed(1)} MB`}
+                          {b.category ? ` · ${b.category}` : ""}
+                        </p>
+                        <StarRatingInput
+                          bookId={b.id}
+                          value={myRatings.data?.[b.id] ?? null}
+                          onChange={() =>
+                            void queryClient.invalidateQueries({
+                              queryKey: ["my-ratings", user.id],
+                            })
+                          }
+                          className="mt-1"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      {b.kind === "audiobook" ? (
+                        <Button variant="studio" size="sm" asChild>
+                          <Link to="/listen/$bookId" params={{ bookId: b.id }} preload="intent">
+                            Listen
+                          </Link>
+                        </Button>
+                      ) : (
+                        <>
+                          <Button variant="studio" size="sm" onClick={() => void open(b.id, false)}>
+                            Read
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => void open(b.id, true)}>
+                            Download
+                          </Button>
+                        </>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={saved.data?.has(b.id)}
+                        onClick={() => void save(b.id)}
+                      >
+                        {saved.data?.has(b.id) ? "Saved" : "Save"}
                       </Button>
-                    ) : (
-                      <>
-                        <Button variant="studio" size="sm" onClick={() => void open(b.id, false)}>
-                          Read
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => void open(b.id, true)}>
-                          Download
-                        </Button>
-                      </>
-                    )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="rounded-2xl border border-border bg-card p-6 text-center">
+                <p className="font-medium">
+                  {search.trim() ? "No books match that search" : "Your library is empty"}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {search.trim()
+                    ? "Try a different title or author."
+                    : "Approved books for your account will appear here. Check your membership or ask an administrator if nothing shows up."}
+                </p>
+                <div className="mt-4 flex justify-center">
+                  {search.trim() ? (
                     <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={saved.data?.has(b.id)}
-                      onClick={() => void save(b.id)}
+                      variant="studioNav"
+                      onClick={() => {
+                        setSearch("");
+                        setPage(0);
+                      }}
                     >
-                      {saved.data?.has(b.id) ? "Saved" : "Save"}
+                      Clear search
                     </Button>
-                  </div>
-                </li>
-              ))}
-              {books.data?.rows.length === 0 && (
-                <li className="p-4 text-sm text-muted-foreground">No books found.</li>
-              )}
-            </ul>
+                  ) : (
+                    <Button variant="studio" asChild>
+                      <Link to="/account">Membership & account</Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
             {books.data && books.data.count > 50 && (
               <div className="flex gap-2">
                 <Button variant="ghost" disabled={page === 0} onClick={() => setPage(page - 1)}>

@@ -138,7 +138,7 @@ function Index() {
           </div>
         </section>
         {user ? <ContinueListening /> : null}
-        <section className="featured-band reveal">
+        <section className="featured-band reveal fade-in">
           <div className="section-heading">
             <div>
               <h2>Featured Today</h2>
@@ -176,6 +176,7 @@ function Index() {
                       <img
                         src={b.coverUrl}
                         alt={`${b.title} cover`}
+                        loading="lazy"
                         className="book-cover compact-cover object-cover p-0"
                       />
                     ) : (
@@ -195,7 +196,7 @@ function Index() {
                       </div>
                       <Button variant="marketGhost" className="preview-link" asChild>
                         {b.kind === "audiobook" ? (
-                          <Link to="/listen/$bookId" params={{ bookId: b.id }}>
+                          <Link to="/listen/$bookId" params={{ bookId: b.id }} preload="intent">
                             Listen now
                             <Play size={12} />
                           </Link>

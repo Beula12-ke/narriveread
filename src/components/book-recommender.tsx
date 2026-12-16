@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, Headphones, Sparkles } from "lucide-react";
+import { BookOpen, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { CoverImage } from "@/components/cover-image";
 import { useCoverUrls } from "@/lib/covers";
 import { recommendBooks, type RecommendResult } from "@/lib/recommend.functions";
 import { MAX_REQUEST_CHARS } from "@/lib/recommend-rules";
@@ -98,21 +99,11 @@ export function BookRecommender({
               {result.picks.map((b) => (
                 <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    {covers.get(b.cover_url) ? (
-                      <img
-                        src={covers.get(b.cover_url)}
-                        alt=""
-                        className="h-14 w-10 shrink-0 rounded object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-14 w-10 shrink-0 items-center justify-center rounded bg-secondary text-muted-foreground">
-                        {b.kind === "audiobook" ? (
-                          <Headphones className="size-4" />
-                        ) : (
-                          <BookOpen className="size-4" />
-                        )}
-                      </div>
-                    )}
+                    <CoverImage
+                      src={covers.get(b.cover_url)}
+                      title={b.title}
+                      className="h-14 w-10 shrink-0 rounded"
+                    />
                     <div className="min-w-0">
                       <p className="font-medium">{b.title}</p>
                       <p className="text-xs text-muted-foreground">
@@ -126,7 +117,7 @@ export function BookRecommender({
                   <div className="flex gap-1">
                     {b.kind === "audiobook" ? (
                       <Button variant="studio" size="sm" asChild>
-                        <Link to="/listen/$bookId" params={{ bookId: b.id }}>
+                        <Link to="/listen/$bookId" params={{ bookId: b.id }} preload="intent">
                           Listen
                         </Link>
                       </Button>

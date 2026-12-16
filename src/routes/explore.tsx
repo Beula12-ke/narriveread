@@ -1,13 +1,42 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
-import { Marketplace, BookCard, BookDialog, DemoLabel } from "@/components/marketplace";
-import { catalog, genres, type CatalogBook } from "@/lib/catalog";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Marketplace } from "@/components/marketplace";
+import { RecommendedCarousel } from "@/components/recommended-carousel";
+import { RouteError } from "@/components/route-error";
+import { CoverImage } from "@/components/cover-image";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { supabase } from "@/integrations/supabase/client";
+import { useAccount } from "@/components/account-provider";
+import { useCoverUrls } from "@/lib/covers";
+import { getFeaturedBooks } from "@/lib/featured.functions";
+import { genres } from "@/lib/catalog";
 import { pageHead } from "@/lib/page-head";
+
+type ExploreBook = {
+  id: string;
+  title: string;
+  author: string;
+  kind: string;
+  category: string;
+  language: string;
+  coverPath: string | null;
+  coverUrl: string | null;
+};
+
 export const Route = createFileRoute("/explore")({
-  validateSearch: (search: Record<string, unknown>): { q?: string; genre?: string } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): {
+    q?: string;
+    genre?: string;
+    author?: string;
+  } => ({
     q: typeof search["q"] === "string" ? search["q"] : "",
     genre: typeof search["genre"] === "string" ? search["genre"] : "",
+    author: typeof search["author"] === "string" ? search["author"] : "",
   }),
   head: () =>
     pageHead(
@@ -15,81 +44,229 @@ export const Route = createFileRoute("/explore")({
       "Discover fiction, business, faith and learning in the Narriva Read audiobook catalog.",
     ),
   component: Explore,
+  errorComponent: RouteError,
 });
+
+function BookCard({ book }: { book: ExploreBook }) {
+  const audiobook = book.kind === "audiobook";
+  const target = audiobook
+    ? { to: "/listen/$bookId" as const, params: { bookId: book.id } }
+    : { to: "/library" as const, params: {} };
+  return (
+    <article className="group overflow-hidden rounded-xl border border-border bg-card transition hover:shadow-md">
+      <Link to={target.to} params={target.params} preload="intent" className="block">
+        <CoverImage src={book.coverUrl} title={book.title} className="aspect-[2/3] w-full" />
+      </Link>
+      <div className="space-y-1 p-3">
+        <Link
+          to={target.to}
+          params={target.params}
+          preload="intent"
+          className="line-clamp-1 font-medium hover:underline"
+        >
+          {book.title}
+        </Link>
+        <p className="line-clamp-1 text-xs text-muted-foreground">
+          {book.author || "Unknown author"} · {book.category || "Uncategorized"}
+        </p>
+      </div>
+    </article>
+  );
+}
+
 function Explore() {
+  const { user } = useAccount();
   const search = Route.useSearch();
+  const navigate = useNavigate();
   const [query, setQuery] = useState(search.q ?? "");
   const [genre, setGenre] = useState(search.genre ?? "");
   const [language, setLanguage] = useState("");
-  const [sort, setSort] = useState("popular");
-  const [book, setBook] = useState<CatalogBook | null>(null);
-  const books = catalog
-    .filter(
-      (b) =>
-        (!genre || genre === b.genre) &&
-        (!language || language === b.language) &&
-        `${b.title} ${b.author}`.toLowerCase().includes(query.toLowerCase()),
-    )
-    .sort((a, b) =>
-      sort === "price"
-        ? a.price - b.price
-        : sort === "title"
-          ? a.title.localeCompare(b.title)
-          : b.rating - a.rating,
-    );
+
+  useEffect(() => {
+    setQuery(search.q ?? "");
+  }, [search.q]);
+
+  const author = search.author ?? "";
+  const term = query.trim() || author.trim();
+
+  const booksQuery = useQuery({
+    queryKey: ["explore-books", query, author, genre, language],
+    enabled: Boolean(user),
+    staleTime: 30_000,
+    queryFn: async () => {
+      let request = supabase
+        .from("books")
+        .select("id,title,author,cover_url,kind,category,language")
+        .eq("status", "ready")
+        .eq("review_status", "approved");
+      if (term) {
+        request = request.or(`title.ilike.%${term}%,author.ilike.%${term}%`);
+      }
+      if (author.trim()) {
+        request = request.ilike("author", `%${author.trim()}%`);
+      }
+      if (genre) request = request.eq("category", genre);
+      if (language) request = request.eq("language", language);
+      const { data, error } = await request;
+      if (error) throw error;
+      return (data ?? []).map((book) => ({
+        id: book.id,
+        title: book.title,
+        author: book.author,
+        kind: book.kind,
+        category: book.category,
+        language: book.language,
+        coverPath: book.cover_url,
+        coverUrl: null,
+      }));
+    },
+  });
+
+  const featuredQuery = useQuery({
+    queryKey: ["explore-featured"],
+    enabled: !user,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const data = await getFeaturedBooks();
+      return data.map((book) => ({
+        id: book.id,
+        title: book.title,
+        author: book.author,
+        kind: book.kind,
+        category: book.category,
+        language: book.language,
+        coverPath: null,
+        coverUrl: book.coverUrl,
+      }));
+    },
+  });
+
+  const sourceBooks = user ? (booksQuery.data ?? []) : (featuredQuery.data ?? []);
+  const coverPaths = sourceBooks.map((book) => book.coverPath).filter(Boolean);
+  const covers = useCoverUrls(coverPaths);
+  const books = sourceBooks.map((book) => ({
+    ...book,
+    coverUrl:
+      book.coverUrl ?? (book.coverPath ? (covers.get(book.coverPath) ?? book.coverPath) : null),
+  }));
+
+  const isLoading = user ? booksQuery.isLoading : featuredQuery.isLoading;
+  const isError = user ? booksQuery.isError : featuredQuery.isError;
+  const showRecommended = Boolean(user) && !term && !genre && !language;
+
+  function clearFilters() {
+    setQuery("");
+    setGenre("");
+    setLanguage("");
+    void navigate({
+      to: "/explore",
+      search: { q: "", genre: "", author: "" },
+    });
+  }
+
+  function clearAuthor() {
+    void navigate({
+      to: "/explore",
+      search: { q: search.q ?? "", genre: search.genre ?? "", author: "" },
+    });
+  }
+
   return (
     <Marketplace>
       <div className="market-page-heading">
         <div>
           <h1>Explore Audiobooks</h1>
-          <DemoLabel />
         </div>
         <div className="catalog-filters">
           <SlidersHorizontal size={17} />
-          <select aria-label="Genre" value={genre} onChange={(e) => setGenre(e.target.value)}>
-            <option value="">All Genres</option>
-            {genres.map((g) => (
-              <option key={g}>{g}</option>
+          <select
+            aria-label="Category"
+            value={genre}
+            onChange={(event) => setGenre(event.target.value)}
+          >
+            <option value="">All Categories</option>
+            {genres.map((category) => (
+              <option key={category}>{category}</option>
             ))}
           </select>
           <select
             aria-label="Language"
             value={language}
-            onChange={(e) => setLanguage(e.target.value)}
+            onChange={(event) => setLanguage(event.target.value)}
           >
             <option value="">All Languages</option>
             <option value="EN">English</option>
             <option value="SW">Swahili</option>
             <option value="FR">French</option>
           </select>
-          <select aria-label="Sort books" value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="popular">Popular</option>
-            <option value="price">Price: low to high</option>
-            <option value="title">Title: A–Z</option>
-          </select>
         </div>
       </div>
+
+      {author && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span>Showing books by {author}</span>
+          <Button variant="link" size="sm" onClick={clearAuthor}>
+            Clear author
+          </Button>
+        </div>
+      )}
+
       <label className="catalog-query">
         <Search size={16} />
         <input
           aria-label="Filter books"
           placeholder="Search title or author"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(event) => setQuery(event.target.value)}
         />
+        {query && (
+          <button type="button" aria-label="Clear search" onClick={() => setQuery("")}>
+            <X size={14} />
+          </button>
+        )}
       </label>
-      <div className="catalog-grid">
-        {books.map((b) => (
-          <BookCard key={b.id} book={b} onOpen={setBook} />
-        ))}
-      </div>
-      {!books.length && (
+
+      {showRecommended && <RecommendedCarousel />}
+
+      {isLoading ? (
+        <div className="catalog-grid">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <div key={index} className="overflow-hidden rounded-xl border border-border bg-card">
+              <Skeleton className="aspect-[2/3] w-full rounded-none" />
+              <div className="space-y-2 p-3">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : isError ? (
+        <div className="catalog-empty">
+          <h2>Couldn't load the catalogue</h2>
+          <p>Check your connection and try again.</p>
+          <Button
+            variant="outline"
+            className="mt-3"
+            onClick={() => void (user ? booksQuery.refetch() : featuredQuery.refetch())}
+          >
+            Try again
+          </Button>
+        </div>
+      ) : books.length === 0 ? (
         <div className="catalog-empty">
           <h2>No books found</h2>
-          <p>Try another title, author or genre.</p>
+          <p>Try another title, author or category.</p>
+          <Button variant="link" className="mt-3" onClick={clearFilters}>
+            Clear filters
+          </Button>
+        </div>
+      ) : (
+        <div className="catalog-grid">
+          {books.map((book) => (
+            <BookCard key={book.id} book={book} />
+          ))}
         </div>
       )}
-      <BookDialog book={book} onClose={() => setBook(null)} />
     </Marketplace>
   );
 }

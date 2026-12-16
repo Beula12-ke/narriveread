@@ -48,6 +48,7 @@ function Editor() {
   const roles = useRoles(user.id);
   const qc = useQueryClient();
   const book = useQuery({
+    staleTime: 30_000,
     queryKey: ["submission", bookId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -212,6 +213,7 @@ function Details({
             <img
               src={covers.get(cover)}
               alt="Book cover"
+              loading="lazy"
               className="aspect-[2/3] w-full rounded-lg object-cover"
             />
           ) : (
@@ -272,6 +274,7 @@ function Chapters({
   onChange: () => Promise<unknown>;
 }) {
   const chapters = useQuery({
+    staleTime: 30_000,
     queryKey: ["chapters", bookId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -527,7 +530,7 @@ function Preview({ book }: { book: Book }) {
       <p className="flex-1 text-sm text-muted-foreground">Check how readers will experience it.</p>
       {book.kind === "audiobook" ? (
         <Button variant="studioNav" asChild>
-          <Link to="/listen/$bookId" params={{ bookId: book.id }}>
+          <Link to="/listen/$bookId" params={{ bookId: book.id }} preload="intent">
             Preview in player
           </Link>
         </Button>

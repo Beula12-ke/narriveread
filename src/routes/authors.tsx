@@ -1,8 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Marketplace, BookDialog, DemoLabel } from "@/components/marketplace";
+import { Marketplace, DemoLabel } from "@/components/marketplace";
 import { catalog, type CatalogBook } from "@/lib/catalog";
 import { pageHead } from "@/lib/page-head";
 export const Route = createFileRoute("/authors")({
@@ -15,7 +15,6 @@ export const Route = createFileRoute("/authors")({
 });
 function Authors() {
   const [query, setQuery] = useState("");
-  const [book, setBook] = useState<CatalogBook | null>(null);
   const order = [
     "river",
     "hustle",
@@ -64,13 +63,14 @@ function Authors() {
               </div>
               <p className="author-description">{b.description}</p>
               <span className={`author-mini-cover cover-${b.cover}`} />
-              <Button variant="marketOutline" className="w-full" onClick={() => setBook(b)}>
-                View profile & books
+              <Button variant="marketOutline" className="w-full" asChild>
+                <Link to="/explore" search={{ author: b.author }}>
+                  View books by {b.author}
+                </Link>
               </Button>
             </article>
           ))}
       </div>
-      <BookDialog book={book} onClose={() => setBook(null)} />
     </Marketplace>
   );
 }

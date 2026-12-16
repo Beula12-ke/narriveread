@@ -145,6 +145,7 @@ function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: 
 function Overview() {
   const fn = useServerFn(adminReports);
   const { data, error, isLoading, refetch, isFetching } = useQuery({
+    staleTime: 30_000,
     queryKey: ["admin-reports"],
     queryFn: () => fn({}),
     retry: false,
@@ -259,6 +260,7 @@ function Admins({ selfId }: { selfId: string }) {
   const [msg, setMsg] = useState<{ text: string; failed: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const admins = useQuery({
+    staleTime: 30_000,
     queryKey: ["admin-users", "admins-tab"],
     queryFn: () => listFn({ data: { search: "", filter: "admins", page: 0 } }),
   });
@@ -385,6 +387,7 @@ function AuditLog() {
   const [to, setTo] = useState("");
   const [page, setPage] = useState(0);
   const { data, error, isLoading } = useQuery({
+    staleTime: 30_000,
     queryKey: ["admin-audit", action, search, from, to, page],
     queryFn: () => fn({ data: { action, search, from, to, page } }),
   });
@@ -518,6 +521,7 @@ function Users({ selfId }: { selfId: string }) {
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
   const { data, error, isLoading } = useQuery({
+    staleTime: 30_000,
     queryKey: ["admin-users", search, filter, page],
     queryFn: () => listFn({ data: { search, filter, page } }),
   });
@@ -636,6 +640,7 @@ function ManageUser({ user, selfId }: { user: UserRow; selfId: string }) {
   const update = useServerFn(adminUpdateUser);
   const qc = useQueryClient();
   const plans = useQuery({
+    staleTime: 30_000,
     queryKey: ["admin-plans"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -843,6 +848,7 @@ function Plans() {
   const [form, setForm] = useState<PlanForm | null>(null);
   const [msg, setMsg] = useState("");
   const plans = useQuery({
+    staleTime: 30_000,
     queryKey: ["admin-plans"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -1055,6 +1061,7 @@ function Featured() {
   const [search, setSearch] = useState("");
   const [msg, setMsg] = useState("");
   const current = useQuery({
+    staleTime: 30_000,
     queryKey: ["admin-featured"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -1067,6 +1074,7 @@ function Featured() {
     },
   });
   const results = useQuery({
+    staleTime: 30_000,
     enabled: search.trim().length > 1,
     queryKey: ["admin-feature-search", search],
     queryFn: async () => {

@@ -2,10 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { pageHead } from "@/lib/page-head";
 import { getBookLink } from "@/lib/library.functions";
 
@@ -22,10 +24,10 @@ function Lists() {
   const { user } = Route.useRouteContext();
   const qc = useQueryClient();
   const [newList, setNewList] = useState("");
-  const [msg, setMsg] = useState("");
   const link = useServerFn(getBookLink);
 
   const lists = useQuery({
+    staleTime: 30_000,
     queryKey: ["reading-lists", user.id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -46,9 +48,10 @@ function Lists() {
     },
     onSuccess: () => {
       setNewList("");
+      toast.success("List created.");
       void qc.invalidateQueries({ queryKey: ["reading-lists"] });
     },
-    onError: (e) => setMsg(e instanceof Error ? e.message : "Could not create the list."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not create the list."),
   });
 
   const removeItem = useMutation({
@@ -60,7 +63,11 @@ function Lists() {
         .eq("book_id", bookId);
       if (error) throw error;
     },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["reading-lists"] }),
+    onSuccess: () => {
+      toast.success("Removed from the list.");
+      void qc.invalidateQueries({ queryKey: ["reading-lists"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not remove this book."),
   });
 
   const deleteList = useMutation({
@@ -68,16 +75,19 @@ function Lists() {
       const { error } = await supabase.from("reading_lists").delete().eq("id", listId);
       if (error) throw error;
     },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ["reading-lists"] }),
+    onSuccess: () => {
+      toast.success("List deleted.");
+      void qc.invalidateQueries({ queryKey: ["reading-lists"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not delete the list."),
   });
 
   async function open(id: string) {
-    setMsg("");
     try {
       const { url } = await link({ data: { bookId: id, download: false } });
       window.open(url, "_blank", "noopener");
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Could not open this book.");
+      toast.error(e instanceof Error ? e.message : "Could not open this book.");
     }
   }
 
@@ -96,11 +106,6 @@ function Lists() {
           </div>
         </div>
         <h1 className="text-3xl font-semibold">My reading lists</h1>
-        {msg && (
-          <p role="alert" className="text-sm text-destructive">
-            {msg}
-          </p>
-        )}
         <form
           className="flex gap-2"
           onSubmit={(e) => {
@@ -119,7 +124,14 @@ function Lists() {
           </Button>
         </form>
         {lists.isLoading ? (
-          <p className="text-muted-foreground">Loading your lists…</p>
+          <div className="space-y-2">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="rounded-2xl border border-border bg-card p-4">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="mt-3 h-12 w-full" />
+              </div>
+            ))}
+          </div>
         ) : !lists.data?.length ? (
           <div className="rounded-2xl border border-border bg-card p-5">
             <p className="font-medium">No lists yet</p>
@@ -161,7 +173,11 @@ function Lists() {
                             {item.books.status === "ready" &&
                               (item.books.kind === "audiobook" ? (
                                 <Button variant="studio" size="sm" asChild>
-                                  <Link to="/listen/$bookId" params={{ bookId: item.book_id }}>
+                                  <Link
+                                    to="/listen/$bookId"
+                                    params={{ bookId: item.book_id }}
+                                    preload="intent"
+                                  >
                                     Listen
                                   </Link>
                                 </Button>

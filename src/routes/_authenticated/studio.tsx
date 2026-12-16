@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { BookOpen, Headphones } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,7 @@ function Studio() {
   const roles = useRoles(user.id);
   const [mode, setMode] = useState<"none" | "ebook" | "audiobook">("none");
   const subs = useQuery({
+    staleTime: 30_000,
     enabled: Boolean(roles.data?.admin || roles.data?.contributor),
     queryKey: ["my-submissions", user.id],
     queryFn: async () => {
@@ -120,6 +122,7 @@ function Studio() {
                   <img
                     src={covers.get(b.cover_url)}
                     alt=""
+                    loading="lazy"
                     className="h-14 w-10 rounded object-cover"
                   />
                 ) : (
@@ -208,11 +211,13 @@ function NewEbook() {
       );
       await completeFn({ data: { bookId, receipt } });
       await qc.invalidateQueries({ queryKey: ["my-submissions"] });
+      toast.success("Book uploaded and saved as a draft.");
       await navigate({ to: "/studio/$bookId", params: { bookId } });
     } catch (err) {
       if (bookId) await failFn({ data: { bookId } }).catch(() => undefined);
       setState("failed");
       setMsg(err instanceof Error ? err.message : "Upload failed.");
+      toast.error(err instanceof Error ? err.message : "Upload failed.");
     }
   }
 
@@ -265,19 +270,18 @@ function NewEbook() {
 function NewAudiobook() {
   const [meta, setMeta] = useState<Meta>(emptyMeta);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
   const navigate = useNavigate();
   const create = useServerFn(createAudiobook);
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
-    setMsg("");
     try {
       const { bookId } = await create({ data: metaPayload(meta) });
+      toast.success("Audiobook draft created.");
       await navigate({ to: "/studio/$bookId", params: { bookId } });
     } catch (err) {
-      setMsg(err instanceof Error ? err.message : "Could not create the audiobook.");
       setBusy(false);
+      toast.error(err instanceof Error ? err.message : "Could not create the audiobook.");
     }
   }
   return (
@@ -289,11 +293,6 @@ function NewAudiobook() {
         </p>
       </div>
       <MetaFields value={meta} onChange={setMeta} disabled={busy} />
-      {msg && (
-        <p role="alert" className="text-sm text-destructive">
-          {msg}
-        </p>
-      )}
       <Button variant="studio" disabled={busy || !meta.title.trim()}>
         {busy ? "Creating…" : "Save draft and add chapters"}
       </Button>

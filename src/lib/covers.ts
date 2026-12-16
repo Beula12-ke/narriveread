@@ -43,6 +43,7 @@ export function useCoverUrls(paths: (string | null | undefined)[]) {
 
 export function useRoles(userId: string) {
   return useQuery({
+    staleTime: 30_000,
     queryKey: ["roles", userId],
     queryFn: async () => {
       const [a, c, m] = await Promise.all([
