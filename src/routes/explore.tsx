@@ -89,36 +89,68 @@ function Explore() {
   const author = search.author ?? "";
   const term = query.trim() || author.trim();
 
+  type ExploreRow = {
+    id: string;
+    title: string;
+    author: string;
+    kind: string;
+    category: string;
+    language: string;
+    cover_url: string | null;
+  };
+
+  const toExploreBook = (book: ExploreRow): ExploreBook => ({
+    id: book.id,
+    title: book.title,
+    author: book.author,
+    kind: book.kind,
+    category: book.category,
+    language: book.language,
+    coverPath: book.cover_url,
+    coverUrl: null,
+  });
+
   const booksQuery = useQuery({
     queryKey: ["explore-books", query, author, genre, language],
     enabled: Boolean(user),
     staleTime: 30_000,
     queryFn: async () => {
-      let request = supabase
-        .from("books")
-        .select("id,title,author,cover_url,kind,category,language")
-        .eq("status", "ready")
-        .eq("review_status", "approved");
-      if (term) {
-        request = request.or(`title.ilike.%${term}%,author.ilike.%${term}%`);
+      const base = () => {
+        let request = supabase
+          .from("books")
+          .select("id,title,author,cover_url,kind,category,language")
+          .eq("status", "ready")
+          .eq("review_status", "approved");
+        if (author.trim()) request = request.ilike("author", `%${author.trim()}%`);
+        if (genre) request = request.eq("category", genre);
+        if (language) request = request.eq("language", language);
+        return request;
+      };
+
+      if (!term) {
+        const { data, error } = await base();
+        if (error) throw error;
+        return (data ?? []).map(toExploreBook);
       }
-      if (author.trim()) {
-        request = request.ilike("author", `%${author.trim()}%`);
+
+      // PostgREST treats commas as OR separators, so split the search when the
+      // query contains them instead of letting it break the .or() filter.
+      if (/[,(]/.test(term)) {
+        const [byTitle, byAuthor] = await Promise.all([
+          base().ilike("title", `%${term}%`),
+          base().ilike("author", `%${term}%`),
+        ]);
+        if (byTitle.error || byAuthor.error) throw byTitle.error ?? byAuthor.error;
+        const byId = new Map<string, ExploreRow>();
+        for (const book of [...(byTitle.data ?? []), ...(byAuthor.data ?? [])]) {
+          byId.set(book.id, book);
+        }
+        return [...byId.values()].map(toExploreBook);
       }
-      if (genre) request = request.eq("category", genre);
-      if (language) request = request.eq("language", language);
-      const { data, error } = await request;
+
+      const { data, error } = await base().or(`title.ilike.%${term}%,author.ilike.%${term}%`);
       if (error) throw error;
-      return (data ?? []).map((book) => ({
-        id: book.id,
-        title: book.title,
-        author: book.author,
-        kind: book.kind,
-        category: book.category,
-        language: book.language,
-        coverPath: book.cover_url,
-        coverUrl: null,
-      }));
+      return (data ?? []).map(toExploreBook);
     },
   });
 

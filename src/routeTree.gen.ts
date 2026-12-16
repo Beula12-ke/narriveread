@@ -27,6 +27,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminLibraryRouteImport } from './routes/_authenticated.admin.library'
 import { Route as AuthenticatedListenBookIdRouteImport } from './routes/_authenticated/listen.$bookId'
 import { Route as AuthenticatedStudioBookIdRouteImport } from './routes/_authenticated/studio_.$bookId'
+import { Route as CheckoutPendingPurchaseIdRouteImport } from './routes/checkout.pending.$purchaseId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -120,6 +121,12 @@ const AuthenticatedStudioBookIdRoute =
     path: '/studio/$bookId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const CheckoutPendingPurchaseIdRoute =
+  CheckoutPendingPurchaseIdRouteImport.update({
+    id: '/checkout/pending/$purchaseId',
+    path: '/checkout/pending/$purchaseId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -138,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/listen/$bookId': typeof AuthenticatedListenBookIdRoute
   '/studio/$bookId': typeof AuthenticatedStudioBookIdRoute
+  '/checkout/pending/$purchaseId': typeof CheckoutPendingPurchaseIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -157,6 +165,7 @@ export interface FileRoutesByTo {
   '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/listen/$bookId': typeof AuthenticatedListenBookIdRoute
   '/studio/$bookId': typeof AuthenticatedStudioBookIdRoute
+  '/checkout/pending/$purchaseId': typeof CheckoutPendingPurchaseIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -178,6 +187,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/_authenticated/listen/$bookId': typeof AuthenticatedListenBookIdRoute
   '/_authenticated/studio_/$bookId': typeof AuthenticatedStudioBookIdRoute
+  '/checkout/pending/$purchaseId': typeof CheckoutPendingPurchaseIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/admin/library'
     | '/listen/$bookId'
     | '/studio/$bookId'
+    | '/checkout/pending/$purchaseId'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/admin/library'
     | '/listen/$bookId'
     | '/studio/$bookId'
+    | '/checkout/pending/$purchaseId'
     | '/admin'
   id:
     | '__root__'
@@ -238,6 +250,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/library'
     | '/_authenticated/listen/$bookId'
     | '/_authenticated/studio_/$bookId'
+    | '/checkout/pending/$purchaseId'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -251,6 +264,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ListsListIdRoute: typeof ListsListIdRoute
+  CheckoutPendingPurchaseIdRoute: typeof CheckoutPendingPurchaseIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -381,6 +395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudioBookIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/checkout/pending/$purchaseId': {
+      id: '/checkout/pending/$purchaseId'
+      path: '/checkout/pending/$purchaseId'
+      fullPath: '/checkout/pending/$purchaseId'
+      preLoaderRoute: typeof CheckoutPendingPurchaseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -422,6 +443,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ListsListIdRoute: ListsListIdRoute,
+  CheckoutPendingPurchaseIdRoute: CheckoutPendingPurchaseIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

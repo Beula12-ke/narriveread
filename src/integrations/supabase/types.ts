@@ -423,6 +423,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      purchases: {
+        Row: {
+          amount: number;
+          book_id: string | null;
+          created_at: string;
+          currency: string;
+          id: string;
+          paid_at: string | null;
+          plan_id: string | null;
+          provider: string;
+          status: string;
+          user_id: string;
+        };
+        Insert: {
+          amount?: number;
+          book_id?: string | null;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          paid_at?: string | null;
+          plan_id?: string | null;
+          provider?: string;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          amount?: number;
+          book_id?: string | null;
+          created_at?: string;
+          currency?: string;
+          id?: string;
+          paid_at?: string | null;
+          plan_id?: string | null;
+          provider?: string;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       subscription_plans: {
         Row: {
           billing_interval: string;

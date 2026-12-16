@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
 import {
   BookOpen,
   LogIn,
@@ -18,7 +19,9 @@ import { useAccount } from "@/components/account-provider";
 import { HeaderSearch } from "@/routes/__root";
 import { NotificationBell } from "@/components/notification-bell";
 import { catalog, plans, type CatalogBook } from "@/lib/catalog";
+import { createCheckout } from "@/lib/marketplace.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export function Marketplace({ children }: { children: ReactNode }) {
   const { user } = useAccount();
@@ -115,6 +118,24 @@ export function Marketplace({ children }: { children: ReactNode }) {
     </div>
   );
 }
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function useCheckout() {
+  const navigate = useNavigate();
+  return useMutation({
+    mutationFn: (input: { bookId?: string; planId?: string; amount: number; currency?: string }) =>
+      createCheckout({ data: input }),
+    onSuccess: ({ checkoutUrl }) => {
+      toast.success("Purchase created — completing payment");
+      const purchaseId = checkoutUrl.split("/").pop();
+      if (purchaseId) {
+        void navigate({ to: "/checkout/pending/$purchaseId", params: { purchaseId } });
+      }
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not start checkout"),
+  });
+}
+
 export function BookCover({ book, compact = false }: { book: CatalogBook; compact?: boolean }) {
   return (
     <div className={`book-cover cover-${book.cover}${compact ? " compact-cover" : ""}`}>
@@ -136,6 +157,7 @@ export function BookCard({
   onOpen: (b: CatalogBook) => void;
 }) {
   const [favorite, setFavorite] = useState(false);
+  const checkout = useCheckout();
   useEffect(() => {
     setFavorite(localStorage.getItem(`favorite-${book.id}`) === "true");
   }, [book.id]);
@@ -181,11 +203,25 @@ export function BookCard({
           <span>{book.duration}</span>
           <strong>KSh {book.price}</strong>
         </div>
+        <Button
+          className="mt-3 w-full"
+          onClick={() => {
+            if (!UUID_PATTERN.test(book.id)) {
+              toast.error("Demo listing — checkout isn't available yet.");
+              return;
+            }
+            checkout.mutate({ bookId: book.id, amount: book.price, currency: "KES" });
+          }}
+          disabled={checkout.isPending}
+        >
+          {checkout.isPending ? "Starting…" : `Buy — KSh ${book.price}`}
+        </Button>
       </div>
     </article>
   );
 }
 export function BookDialog({ book, onClose }: { book: CatalogBook | null; onClose: () => void }) {
+  const checkout = useCheckout();
   useEffect(() => {
     if (!book) return;
     const listener = (e: KeyboardEvent) => {
@@ -228,6 +264,19 @@ export function BookDialog({ book, onClose }: { book: CatalogBook | null; onClos
           This is a sample listing from your reference. Audio previews and purchases are not
           connected yet.
         </p>
+        <Button
+          className="mt-3 w-full"
+          onClick={() => {
+            if (!UUID_PATTERN.test(book.id)) {
+              toast.error("Demo listing — checkout isn't available yet.");
+              return;
+            }
+            checkout.mutate({ bookId: book.id, amount: book.price, currency: "KES" });
+          }}
+          disabled={checkout.isPending}
+        >
+          {checkout.isPending ? "Starting…" : `Buy — KSh ${book.price}`}
+        </Button>
         <Button variant="marketNavy" asChild>
           <Link to="/library">
             <Headphones />
@@ -240,6 +289,7 @@ export function BookDialog({ book, onClose }: { book: CatalogBook | null; onClos
   );
 }
 export function PricingCards() {
+  const checkout = useCheckout();
   return (
     <div className="pricing-grid">
       {plans.map((plan) => (
@@ -259,16 +309,29 @@ export function PricingCards() {
               </li>
             ))}
           </ul>
-          <Button
-            variant={plan.name === "Pro" ? "marketGold" : "marketOutline"}
-            asChild
-            className="w-full"
-          >
-            <Link to="/auth">
-              Get started
-              <ArrowRight />
-            </Link>
-          </Button>
+          {plan.amount != null ? (
+            <Button
+              variant={plan.name === "Pro" ? "marketGold" : "marketOutline"}
+              className="w-full"
+              onClick={() =>
+                checkout.mutate({
+                  planId: plan.id,
+                  amount: plan.amount!,
+                  currency: plan.currency,
+                })
+              }
+              disabled={checkout.isPending}
+            >
+              {checkout.isPending ? "Starting…" : `Buy — ${plan.currency} ${plan.amount}`}
+            </Button>
+          ) : (
+            <Button variant="marketOutline" className="w-full" asChild>
+              <Link to="/contact">
+                Contact us
+                <ArrowRight />
+              </Link>
+            </Button>
+          )}
         </article>
       ))}
     </div>

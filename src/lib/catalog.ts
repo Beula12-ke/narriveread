@@ -171,8 +171,11 @@ export const catalog = [
 export type CatalogBook = (typeof catalog)[number];
 export const plans = [
   {
+    id: "11111111-1111-4111-8111-111111111111",
     name: "Basic",
     price: "KSh 1,500",
+    amount: 1500,
+    currency: "KES",
     audience: "Solo authors, short books",
     features: [
       "Up to 60k words (~8h)",
@@ -184,8 +187,11 @@ export const plans = [
     ],
   },
   {
+    id: "22222222-2222-4222-8222-222222222222",
     name: "Pro",
     price: "KSh 3,500",
+    amount: 3500,
+    currency: "KES",
     audience: "Best for serious authors",
     features: [
       "Up to 150k words (~20h)",
@@ -197,8 +203,11 @@ export const plans = [
     ],
   },
   {
+    id: "33333333-3333-4333-8333-333333333333",
     name: "Enterprise",
     price: "KSh Custom",
+    amount: undefined,
+    currency: "KES",
     audience: "Schools, churches, publishers",
     features: [
       "Unlimited bulk",
