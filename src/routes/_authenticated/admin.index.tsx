@@ -6,6 +6,7 @@ import { ArrowDown, ArrowUp, BookOpen, Headphones, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { AdminActivityTimeline } from "@/components/admin-activity-timeline";
+import { AdminAnalytics } from "@/components/admin-analytics";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -84,6 +85,10 @@ function AdminDashboard() {
           </Button>
         </div>
       </div>
+      <section className="mb-10">
+        <h2 className="mb-4 text-2xl font-semibold">Analytics</h2>
+        <AdminAnalytics />
+      </section>
       <Tabs defaultValue="overview" className="space-y-4">
         <TabsList className="flex h-auto flex-wrap justify-start">
           <TabsTrigger value="overview">Reports</TabsTrigger>
