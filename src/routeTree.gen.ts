@@ -25,6 +25,7 @@ import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated
 import { Route as BookBookIdRouteImport } from './routes/book.$bookId'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin.import'
 import { Route as AuthenticatedAdminLibraryRouteImport } from './routes/_authenticated.admin.library'
 import { Route as AuthenticatedListenBookIdRouteImport } from './routes/_authenticated/listen.$bookId'
 import { Route as AuthenticatedReadBookIdRouteImport } from './routes/_authenticated/read.$bookId'
@@ -110,6 +111,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminImportRoute =
+  AuthenticatedAdminImportRouteImport.update({
+    id: '/admin/import',
+    path: '/admin/import',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminLibraryRoute =
   AuthenticatedAdminLibraryRouteImport.update({
     id: '/admin/library',
@@ -155,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/studio': typeof AuthenticatedStudioRoute
   '/book/$bookId': typeof BookBookIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/listen/$bookId': typeof AuthenticatedListenBookIdRoute
   '/read/$bookId': typeof AuthenticatedReadBookIdRoute
@@ -177,6 +185,7 @@ export interface FileRoutesByTo {
   '/studio': typeof AuthenticatedStudioRoute
   '/book/$bookId': typeof BookBookIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/listen/$bookId': typeof AuthenticatedListenBookIdRoute
   '/read/$bookId': typeof AuthenticatedReadBookIdRoute
@@ -201,6 +210,7 @@ export interface FileRoutesById {
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
   '/book/$bookId': typeof BookBookIdRoute
   '/lists/$listId': typeof ListsListIdRoute
+  '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
   '/_authenticated/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/_authenticated/listen/$bookId': typeof AuthenticatedListenBookIdRoute
   '/_authenticated/read/$bookId': typeof AuthenticatedReadBookIdRoute
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/book/$bookId'
     | '/lists/$listId'
+    | '/admin/import'
     | '/admin/library'
     | '/listen/$bookId'
     | '/read/$bookId'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/studio'
     | '/book/$bookId'
     | '/lists/$listId'
+    | '/admin/import'
     | '/admin/library'
     | '/listen/$bookId'
     | '/read/$bookId'
@@ -270,6 +282,7 @@ export interface FileRouteTypes {
     | '/_authenticated/studio'
     | '/book/$bookId'
     | '/lists/$listId'
+    | '/_authenticated/admin/import'
     | '/_authenticated/admin/library'
     | '/_authenticated/listen/$bookId'
     | '/_authenticated/read/$bookId'
@@ -406,6 +419,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/import': {
+      id: '/_authenticated/admin/import'
+      path: '/admin/import'
+      fullPath: '/admin/import'
+      preLoaderRoute: typeof AuthenticatedAdminImportRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/library': {
       id: '/_authenticated/admin/library'
       path: '/admin/library'
@@ -450,6 +470,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedListsRoute: typeof AuthenticatedListsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
+  AuthenticatedAdminImportRoute: typeof AuthenticatedAdminImportRoute
   AuthenticatedAdminLibraryRoute: typeof AuthenticatedAdminLibraryRoute
   AuthenticatedListenBookIdRoute: typeof AuthenticatedListenBookIdRoute
   AuthenticatedReadBookIdRoute: typeof AuthenticatedReadBookIdRoute
@@ -463,6 +484,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedListsRoute: AuthenticatedListsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedStudioRoute: AuthenticatedStudioRoute,
+  AuthenticatedAdminImportRoute: AuthenticatedAdminImportRoute,
   AuthenticatedAdminLibraryRoute: AuthenticatedAdminLibraryRoute,
   AuthenticatedListenBookIdRoute: AuthenticatedListenBookIdRoute,
   AuthenticatedReadBookIdRoute: AuthenticatedReadBookIdRoute,

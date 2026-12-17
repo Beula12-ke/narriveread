@@ -749,3 +749,75 @@ export const reviewContributorApplication = createServerFn({ method: "POST" })
 
     return { ok: true };
   });
+
+// ---------------------------------------------------------------------------
+// CSV Import
+// ---------------------------------------------------------------------------
+import { parseCsv } from "./import-rules";
+
+const importSchema = z.object({
+  csv: z.string().min(1).max(500_000),
+});
+
+export const importBooksCsv = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => importSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await adminDb(context);
+
+    const parsed = parseCsv(data.csv);
+    const good = parsed.filter((p) => p.ok) as Extract<(typeof parsed)[number], { ok: true }>[];
+    const bad = parsed.filter((p) => !p.ok);
+
+    if (good.length === 0) {
+      return {
+        ok: false,
+        inserted: 0,
+        failed: bad.length,
+        errors: bad.slice(0, 20),
+      };
+    }
+
+    const { data: actor } = await db.auth.getUser();
+    const actorId = actor.user?.id ?? "00000000-0000-0000-0000-000000000000";
+
+    const rows = good.map((g, i) => ({
+      title: g.row.title,
+      author: g.row.author ?? "",
+      description: g.row.description ?? "",
+      language: g.row.language ?? "",
+      isbn: g.row.isbn ?? "",
+      tags: (g.row.tags ?? "")
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
+      format: g.row.format ?? "pdf",
+      kind: g.row.kind ?? "ebook",
+      category: g.row.category ?? "",
+      cover_url: g.row.cover_url ?? "",
+      file_size: 0,
+      sha256: crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, ""),
+      storage_path: `draft/${crypto.randomUUID()}`,
+      status: "uploading" as const,
+      review_status: "pending" as const,
+      uploaded_by: actorId,
+      submitted_at: new Date().toISOString(),
+    }));
+
+    const { error: insErr, count } = await db.from("books").insert(rows, { count: "exact" });
+    if (insErr) {
+      return {
+        ok: false,
+        inserted: 0,
+        failed: rows.length + bad.length,
+        errors: [{ line: 0, error: insErr.message }],
+      };
+    }
+
+    return {
+      ok: true,
+      inserted: count ?? rows.length,
+      failed: bad.length,
+      errors: bad.slice(0, 20),
+    };
+  });

@@ -80,6 +80,9 @@ function AdminDashboard() {
           <Button variant="studio" asChild>
             <Link to="/admin/library">Books, uploads & approvals</Link>
           </Button>
+          <Button variant="outline" asChild>
+            <Link to="/admin/import">Import books (CSV)</Link>
+          </Button>
           <Button variant="outline" onClick={handleSignOut} disabled={signingOut}>
             {signingOut ? "Signing out…" : "Sign out"}
           </Button>
