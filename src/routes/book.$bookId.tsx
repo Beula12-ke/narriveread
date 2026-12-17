@@ -14,6 +14,17 @@ export const Route = createFileRoute("/book/$bookId")({
       "Book details — Narriva Read",
       "View book details and start reading or listening on Narriva Read.",
     ),
+  errorComponent: ({ error }: { error: unknown }) => (
+    <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+      <p className="font-semibold">Couldn't load this book</p>
+      <p className="text-sm text-muted-foreground">
+        {error instanceof Error ? error.message : String(error)}
+      </p>
+      <Button onClick={() => window.location.reload()} className="mt-4">
+        Try again
+      </Button>
+    </div>
+  ),
   component: PublicBookDetail,
 });
 

@@ -55,11 +55,11 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-type UserStats = {
-  books_finished?: number;
-  books_read?: number;
-  listening_seconds?: number;
-  library_count?: number;
+type Stats = {
+  books_finished: number;
+  listening_seconds: number;
+  library_count: number;
+  books_read: number;
 };
 
 function Activity() {
@@ -158,10 +158,11 @@ function Activity() {
   const stats = useQuery({
     staleTime: 60_000,
     queryKey: ["user-stats"],
-    queryFn: async (): Promise<UserStats | null> => {
+    queryFn: async (): Promise<Stats> => {
       const { data, error } = await supabase.rpc("user_stats").single();
       if (error) throw error;
-      return (data ?? null) as UserStats | null;
+      if (!data) throw new Error("Stats unavailable");
+      return data as Stats;
     },
   });
   const purchases = useQuery({
@@ -264,18 +265,20 @@ function Activity() {
           <p className="text-sm text-muted-foreground">
             Stats aren't available right now. Try again later.
           </p>
-        ) : (
+        ) : stats.data ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <StatCard label="Books read" value={stats.data?.books_read ?? 0} />
-            <StatCard label="Books finished" value={stats.data?.books_finished ?? 0} />
+            <StatCard label="Books read" value={stats.data.books_read} />
+            <StatCard label="Audiobooks finished" value={stats.data.books_finished} />
             <StatCard
               label="Listening time"
-              value={`${Math.round((stats.data?.listening_seconds ?? 0) / 360) / 10}h`}
+              value={`${Math.floor(stats.data.listening_seconds / 3600)}h ${Math.floor(
+                (stats.data.listening_seconds % 3600) / 60,
+              )}m`}
             />
-            <StatCard label="In library" value={stats.data?.library_count ?? 0} />
+            <StatCard label="In library" value={stats.data.library_count} />
             <StatCard label="Reading streak" value={`${streak} day${streak === 1 ? "" : "s"}`} />
           </div>
-        )}
+        ) : null}
       </Section>
 
       <div className="grid gap-6 lg:grid-cols-2">
