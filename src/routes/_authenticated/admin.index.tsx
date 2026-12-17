@@ -21,7 +21,10 @@ import {
   adminSetFeatured,
   adminUpdateUser,
   confirmUserEmail,
+  listContributorApplications,
+  reviewContributorApplication,
 } from "@/lib/admin.functions";
+import { AdminContributorApps } from "@/components/admin-contributor-apps";
 import { ilikePattern } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -86,6 +89,7 @@ function AdminDashboard() {
           <TabsTrigger value="overview">Reports</TabsTrigger>
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="admins">Admins</TabsTrigger>
+          <TabsTrigger value="contributors">Contributors</TabsTrigger>
           <TabsTrigger value="plans">Plans</TabsTrigger>
           <TabsTrigger value="featured">Homepage</TabsTrigger>
           <TabsTrigger value="payments">Payments</TabsTrigger>
@@ -98,6 +102,9 @@ function AdminDashboard() {
         </TabsContent>
         <TabsContent value="admins">
           <Admins selfId={user.id} />
+        </TabsContent>
+        <TabsContent value="contributors">
+          <AdminContributorApps />
         </TabsContent>
         <TabsContent value="plans">
           <Plans />

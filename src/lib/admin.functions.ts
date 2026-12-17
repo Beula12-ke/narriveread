@@ -679,3 +679,73 @@ export const bulkReviewBooks = createServerFn({ method: "POST" })
 
     return { ok: true, count: data.bookIds.length };
   });
+
+// ---------------------------------------------------------------------------
+// Contributor applications — list pending + approve/reject
+// ---------------------------------------------------------------------------
+export const listContributorApplications = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await adminDb(context);
+    const { data: apps, error } = await db
+      .from("contributor_applications")
+      .select("user_id, message, status, created_at, reviewed_at")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    if (!apps || apps.length === 0) return [];
+
+    // enrich with emails
+    const ids = apps.map((a) => a.user_id);
+    const { data: usersPage } = await db.auth.admin.listUsers({ page: 1, perPage: 200 });
+    const emailById = new Map<string, string>();
+    for (const u of usersPage?.users ?? []) emailById.set(u.id, u.email ?? "");
+
+    return apps.map((a) => ({
+      ...a,
+      email: emailById.get(a.user_id) ?? "",
+    }));
+  });
+
+const decisionSchema = z.object({
+  userId: z.string().uuid(),
+  decision: z.enum(["approve", "reject"]),
+  note: z.string().max(2000).optional(),
+});
+
+export const reviewContributorApplication = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => decisionSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await adminDb(context);
+
+    const now = new Date().toISOString();
+    const status = data.decision === "approve" ? "approved" : "rejected";
+
+    const { error: uErr } = await db
+      .from("contributor_applications")
+      .update({ status, reviewed_at: now })
+      .eq("user_id", data.userId);
+    if (uErr) throw uErr;
+
+    if (data.decision === "approve") {
+      await db
+        .from("user_roles")
+        .upsert({ user_id: data.userId, role: "contributor" }, { onConflict: "user_id,role" });
+    }
+
+    const { data: actor } = await db.auth.getUser();
+    // @ts-expect-error moderation_actions not in generated types
+    const modActions = db.from("moderation_actions") as unknown as {
+      insert: (data: Record<string, unknown>) => Promise<unknown>;
+    };
+    await modActions.insert({
+      actor_id: actor.user?.id ?? "00000000-0000-0000-0000-000000000000",
+      actor_email: actor.user?.email ?? "",
+      target_type: "contributor_application",
+      target_id: data.userId,
+      action: data.decision === "approve" ? "approve" : "reject",
+      note: data.note ?? "",
+    });
+
+    return { ok: true };
+  });

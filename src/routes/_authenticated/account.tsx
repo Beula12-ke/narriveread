@@ -9,6 +9,7 @@ import { StudioShell, ReviewBadge } from "@/components/studio-shell";
 import { pageHead } from "@/lib/page-head";
 import { useRoles } from "@/lib/covers";
 import { formatClock } from "@/lib/library-rules";
+import { ContributorApplyCard } from "@/components/contributor-apply-card";
 
 export const Route = createFileRoute("/_authenticated/account")({
   head: () =>
@@ -243,6 +244,11 @@ function Activity() {
           </Button>
         </div>
       </div>
+
+      <section className="mt-8">
+        <h2 className="mb-4 text-xl font-semibold">Contributor access</h2>
+        <ContributorApplyCard />
+      </section>
 
       {streak > 0 ? (
         <div className="rounded-2xl border border-border bg-card p-5">

@@ -25,6 +25,7 @@ import {
   markUploadFailed,
 } from "@/lib/library.functions";
 import { createAudiobook } from "@/lib/studio.functions";
+import { myContributorStatus } from "@/lib/contributor.functions";
 import { hashFile, sendChunks, validateBookFile } from "@/lib/book-upload";
 
 export const Route = createFileRoute("/_authenticated/studio")({
@@ -56,6 +57,12 @@ function Studio() {
     },
   });
   const covers = useCoverUrls(subs.data?.map((b) => b.cover_url) ?? []);
+
+  const { data: contrib } = useQuery({
+    queryKey: ["my-contributor-status"],
+    staleTime: 60_000,
+    queryFn: () => myContributorStatus(),
+  });
 
   if (roles.isLoading)
     return (
@@ -90,6 +97,21 @@ function Studio() {
             : "Upload, save drafts, then submit for review. Readers see your book once an administrator approves it."}
         </p>
       </div>
+      {contrib && !contrib.isContributor && contrib.application?.status === "pending" && (
+        <div className="mb-4 rounded-lg border bg-yellow-50 p-4 text-sm text-yellow-900 dark:bg-yellow-950/30 dark:text-yellow-200">
+          Your contributor application is pending admin review. You can prepare uploads but
+          submissions won't be visible until approved.
+        </div>
+      )}
+      {contrib && contrib.application?.status === "rejected" && (
+        <div className="mb-4 rounded-lg border border-destructive/50 p-4 text-sm">
+          Your contributor application was not approved.{" "}
+          <Link to="/account" className="underline">
+            Apply again from your account page
+          </Link>
+          .
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           variant={mode === "ebook" ? "studio" : "studioNav"}
