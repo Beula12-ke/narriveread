@@ -512,3 +512,170 @@ export const confirmUserEmail = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+// ---------------------------------------------------------------------------
+// Review queue — books pending admin review
+// ---------------------------------------------------------------------------
+export const listPendingBooks = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await adminDb(context);
+    const { data, error } = await db
+      .from("books")
+      .select(
+        "id,title,author,description,kind,format,category,language,cover_url,file_size,uploaded_by,submitted_at,review_status,review_note,status,created_at",
+      )
+      .eq("review_status", "pending")
+      .order("submitted_at", { ascending: true, nullsFirst: true });
+    if (error) throw error;
+    return data ?? [];
+  });
+
+// ---------------------------------------------------------------------------
+// Approve or reject a book
+// ---------------------------------------------------------------------------
+const reviewSchema = z.object({
+  bookId: z.string().uuid(),
+  decision: z.enum(["approve", "reject"]),
+  note: z.string().max(2000).optional(),
+});
+
+export const reviewBook = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => reviewSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await adminDb(context);
+
+    const { data: book, error: bErr } = await db
+      .from("books")
+      .select("id, title, uploaded_by")
+      .eq("id", data.bookId)
+      .maybeSingle();
+    if (bErr || !book) throw new Error("Book not found");
+
+    const updates =
+      data.decision === "approve"
+        ? { review_status: "approved", review_note: "", status: "ready" }
+        : { review_status: "rejected", review_note: data.note ?? "" };
+
+    const { error: uErr } = await db.from("books").update(updates).eq("id", data.bookId);
+    if (uErr) throw uErr;
+
+    const { data: actor } = await db.auth.getUser();
+    // @ts-expect-error moderation_actions not in generated types
+    const modActions = db.from("moderation_actions") as unknown as {
+      insert: (data: Record<string, unknown>) => Promise<unknown>;
+    };
+    await modActions.insert({
+      actor_id: actor.user?.id ?? "00000000-0000-0000-0000-000000000000",
+      actor_email: actor.user?.email ?? "",
+      target_type: "book",
+      target_id: data.bookId,
+      action: data.decision,
+      note: data.note ?? "",
+    });
+
+    return { ok: true };
+  });
+
+// ---------------------------------------------------------------------------
+// Archive / restore / feature / unfeature
+// ---------------------------------------------------------------------------
+const moderateSchema = z.object({
+  bookId: z.string().uuid(),
+  action: z.enum(["archive", "restore", "feature", "unfeature"]),
+});
+
+export const moderateBook = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => moderateSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await adminDb(context);
+
+    const updates: Partial<{
+      status: string;
+      featured_rank: number | null;
+    }> = {};
+    if (data.action === "archive") updates.status = "archived";
+    if (data.action === "restore") updates.status = "ready";
+    if (data.action === "feature") {
+      const { count } = await db
+        .from("books")
+        .select("*", { count: "exact", head: true })
+        .not("featured_rank", "is", null);
+      updates.featured_rank = (count ?? 0) + 1;
+    }
+    if (data.action === "unfeature") updates.featured_rank = null;
+
+    const { error } = await db.from("books").update(updates).eq("id", data.bookId);
+    if (error) throw error;
+
+    const { data: actor } = await db.auth.getUser();
+    const actionMap: Record<string, string> = {
+      archive: "archive",
+      restore: "restore",
+      feature: "approve",
+      unfeature: "reject",
+    };
+    const noteMap: Record<string, string> = {
+      archive: "archive",
+      restore: "restore",
+      feature: "featured on homepage",
+      unfeature: "removed from featured",
+    };
+    // @ts-expect-error moderation_actions not in generated types
+    const modActions = db.from("moderation_actions") as unknown as {
+      insert: (data: Record<string, unknown>) => Promise<unknown>;
+    };
+    await modActions.insert({
+      actor_id: actor.user?.id ?? "00000000-0000-0000-0000-000000000000",
+      actor_email: actor.user?.email ?? "",
+      target_type: "book",
+      target_id: data.bookId,
+      action: actionMap[data.action],
+      note: noteMap[data.action],
+    });
+
+    return { ok: true };
+  });
+
+// ---------------------------------------------------------------------------
+// Bulk approve / reject
+// ---------------------------------------------------------------------------
+const bulkSchema = z.object({
+  bookIds: z.array(z.string().uuid()).min(1).max(50),
+  decision: z.enum(["approve", "reject"]),
+  note: z.string().max(2000).optional(),
+});
+
+export const bulkReviewBooks = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => bulkSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const db = await adminDb(context);
+
+    const updates =
+      data.decision === "approve"
+        ? { review_status: "approved", review_note: "", status: "ready" }
+        : { review_status: "rejected", review_note: data.note ?? "" };
+
+    const { error } = await db.from("books").update(updates).in("id", data.bookIds);
+    if (error) throw error;
+
+    const { data: actor } = await db.auth.getUser();
+    const rows = data.bookIds.map((id) => ({
+      actor_id: actor.user?.id ?? "00000000-0000-0000-0000-000000000000",
+      actor_email: actor.user?.email ?? "",
+      target_type: "book",
+      target_id: id,
+      action: data.decision,
+      note: data.note ?? "",
+    }));
+    // @ts-expect-error moderation_actions not in generated types
+    const modActions = db.from("moderation_actions") as unknown as {
+      insert: (data: Record<string, unknown>[]) => Promise<unknown>;
+    };
+    await modActions.insert(rows);
+
+    return { ok: true, count: data.bookIds.length };
+  });

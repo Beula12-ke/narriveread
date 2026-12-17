@@ -16,6 +16,8 @@ import {
   storageStats,
   updateBook,
 } from "@/lib/library.functions";
+import { AdminReviewQueue } from "@/components/admin-review-queue";
+import { AdminBooksPanel } from "@/components/admin-books-panel";
 import { hashFile, sendChunks, validateBookFile, type BookFormat } from "@/lib/book-upload";
 import {
   decideContributor,
@@ -92,6 +94,15 @@ function AdminLibrary() {
       <ContributorRequests />
       <Uploader />
       <BookList />
+      <section className="mt-8">
+        <h2 className="mb-4 text-xl font-semibold">Pending review</h2>
+        <AdminReviewQueue />
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-4 text-xl font-semibold">All approved / rejected books</h2>
+        <AdminBooksPanel />
+      </section>
     </Shell>
   );
 }
