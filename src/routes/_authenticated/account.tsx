@@ -57,6 +57,7 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
 
 type UserStats = {
   books_finished?: number;
+  books_read?: number;
   listening_seconds?: number;
   library_count?: number;
 };
@@ -254,8 +255,8 @@ function Activity() {
 
       <Section title="Your stats">
         {stats.isLoading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
               <Skeleton key={i} className="h-20" />
             ))}
           </div>
@@ -264,13 +265,14 @@ function Activity() {
             Stats aren't available right now. Try again later.
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <StatCard label="Books read" value={stats.data?.books_read ?? 0} />
             <StatCard label="Books finished" value={stats.data?.books_finished ?? 0} />
             <StatCard
               label="Listening time"
               value={`${Math.round((stats.data?.listening_seconds ?? 0) / 360) / 10}h`}
             />
-            <StatCard label="Library size" value={stats.data?.library_count ?? 0} />
+            <StatCard label="In library" value={stats.data?.library_count ?? 0} />
             <StatCard label="Reading streak" value={`${streak} day${streak === 1 ? "" : "s"}`} />
           </div>
         )}

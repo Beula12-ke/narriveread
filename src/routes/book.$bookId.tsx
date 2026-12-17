@@ -1,0 +1,139 @@
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { BookOpen, Headphones, Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CoverImage } from "@/components/cover-image";
+import { Marketplace } from "@/components/marketplace";
+import { pageHead } from "@/lib/page-head";
+import { getPublicBook } from "@/lib/public-books.functions";
+
+export const Route = createFileRoute("/book/$bookId")({
+  head: () =>
+    pageHead(
+      "Book details — Narriva Read",
+      "View book details and start reading or listening on Narriva Read.",
+    ),
+  component: PublicBookDetail,
+});
+
+type PublicBook = Awaited<ReturnType<typeof getPublicBook>>;
+
+function PublicBookDetail() {
+  const { bookId } = useParams({ from: "/book/$bookId" });
+  const fetchBook = useServerFn(getPublicBook);
+  const {
+    data: book,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["public-book", bookId],
+    queryFn: () => fetchBook({ data: bookId }),
+    staleTime: 60_000,
+  });
+
+  if (isLoading) {
+    return (
+      <Marketplace>
+        <div className="mx-auto max-w-4xl px-4 py-10">
+          <p className="text-muted-foreground">Loading…</p>
+        </div>
+      </Marketplace>
+    );
+  }
+
+  if (isError || !book) {
+    return (
+      <Marketplace>
+        <div className="mx-auto max-w-md px-4 py-16 text-center">
+          <h1 className="text-2xl font-semibold">Book not found</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This title may be unavailable or the link may be out of date.
+          </p>
+          <Button variant="link" className="mt-4" asChild>
+            <Link to="/explore">Browse explore</Link>
+          </Button>
+        </div>
+      </Marketplace>
+    );
+  }
+
+  const audiobook = book.kind === "audiobook";
+  const format = book.format.toUpperCase();
+  const rating = book.rating_count > 0 ? book.rating_sum / book.rating_count : 0;
+
+  return (
+    <Marketplace>
+      <div className="mx-auto max-w-4xl px-4 py-8">
+        <Button variant="link" size="sm" asChild className="mb-4">
+          <Link to="/explore">← Back to explore</Link>
+        </Button>
+
+        <div className="grid gap-8 sm:grid-cols-[240px_1fr]">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
+            <CoverImage src={book.coverUrl} title={book.title} className="aspect-[2/3] w-full" />
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                {audiobook ? "Audiobook" : `${format} · ${book.kind}`}
+              </p>
+              <h1 className="mt-1 text-3xl font-semibold">{book.title}</h1>
+              <p className="mt-1 text-muted-foreground">{book.author || "Unknown author"}</p>
+            </div>
+
+            <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+              {book.category ? <span>{book.category}</span> : null}
+              <span>{book.language}</span>
+              <span>{format}</span>
+              {book.file_size ? <span>{(book.file_size / 1048576).toFixed(1)} MB</span> : null}
+            </div>
+
+            {book.description ? (
+              <p className="text-sm leading-relaxed">{book.description}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">No description available.</p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-4 text-sm">
+              {book.rating_count > 0 ? (
+                <span className="flex items-center gap-1">
+                  <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                  {rating.toFixed(1)} ({book.rating_count}{" "}
+                  {book.rating_count === 1 ? "rating" : "ratings"})
+                </span>
+              ) : (
+                <span className="text-muted-foreground">Unrated</span>
+              )}
+              <span className="text-muted-foreground">
+                {book.read_count} {book.read_count === 1 ? "reader" : "readers"}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {audiobook ? (
+                <Button variant="studio" asChild>
+                  <Link to="/listen/$bookId" params={{ bookId: book.id }} preload="intent">
+                    <Headphones className="mr-1 h-4 w-4" />
+                    Listen
+                  </Link>
+                </Button>
+              ) : (
+                <Button variant="studio" asChild>
+                  <Link to="/read/$bookId" params={{ bookId: book.id }} preload="intent">
+                    <BookOpen className="mr-1 h-4 w-4" />
+                    Read
+                  </Link>
+                </Button>
+              )}
+              <Button variant="outline" asChild>
+                <Link to="/explore">More books</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Marketplace>
+  );
+}

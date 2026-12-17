@@ -126,6 +126,9 @@ export type Database = {
           original_filename: string;
           review_note: string;
           review_status: string;
+          rating_count: number;
+          rating_sum: number;
+          read_count: number;
           rights_confirmed_at: string | null;
           sha256: string;
           status: string;
@@ -423,6 +426,41 @@ export type Database = {
         };
         Relationships: [];
       };
+      reading_progress: {
+        Row: {
+          book_id: string;
+          page: number;
+          percent: number;
+          total_pages: number;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          book_id: string;
+          page?: number;
+          percent?: number;
+          total_pages?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          book_id?: string;
+          page?: number;
+          percent?: number;
+          total_pages?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reading_progress_book_id_fkey";
+            columns: ["book_id"];
+            isOneToOne: false;
+            referencedRelation: "books";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       purchases: {
         Row: {
           amount: number;
@@ -548,6 +586,19 @@ export type Database = {
           position_seconds: number;
           progress_pct: number;
           title: string;
+          updated_at: string;
+        }[];
+      };
+      continue_reading: {
+        Args: { _limit?: number };
+        Returns: {
+          author: string;
+          book_id: string;
+          cover_url: string;
+          page: number;
+          percent: number;
+          title: string;
+          total_pages: number;
           updated_at: string;
         }[];
       };

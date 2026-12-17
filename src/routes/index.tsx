@@ -25,6 +25,7 @@ import {
   DemoLabel,
 } from "@/components/marketplace";
 import { ContinueListening } from "@/components/continue-listening";
+import { ContinueReading } from "@/components/continue-reading";
 import { useAccount } from "@/components/account-provider";
 import { catalog, genres, type CatalogBook } from "@/lib/catalog";
 import { pageHead } from "@/lib/page-head";
@@ -137,6 +138,7 @@ function Index() {
             </p>
           </div>
         </section>
+        {user ? <ContinueReading /> : null}
         {user ? <ContinueListening /> : null}
         <section className="featured-band reveal fade-in">
           <div className="section-heading">

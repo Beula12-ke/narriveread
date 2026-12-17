@@ -22,10 +22,12 @@ import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedListsRouteImport } from './routes/_authenticated/lists'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated.profile'
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
+import { Route as BookBookIdRouteImport } from './routes/book.$bookId'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminLibraryRouteImport } from './routes/_authenticated.admin.library'
 import { Route as AuthenticatedListenBookIdRouteImport } from './routes/_authenticated/listen.$bookId'
+import { Route as AuthenticatedReadBookIdRouteImport } from './routes/_authenticated/read.$bookId'
 import { Route as AuthenticatedStudioBookIdRouteImport } from './routes/_authenticated/studio_.$bookId'
 import { Route as CheckoutPendingPurchaseIdRouteImport } from './routes/checkout.pending.$purchaseId'
 
@@ -93,6 +95,11 @@ const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({
   path: '/studio',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const BookBookIdRoute = BookBookIdRouteImport.update({
+  id: '/book/$bookId',
+  path: '/book/$bookId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListsListIdRoute = ListsListIdRouteImport.update({
   id: '/lists/$listId',
   path: '/lists/$listId',
@@ -115,6 +122,11 @@ const AuthenticatedListenBookIdRoute =
     path: '/listen/$bookId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedReadBookIdRoute = AuthenticatedReadBookIdRouteImport.update({
+  id: '/read/$bookId',
+  path: '/read/$bookId',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedStudioBookIdRoute =
   AuthenticatedStudioBookIdRouteImport.update({
     id: '/studio_/$bookId',
@@ -141,9 +153,11 @@ export interface FileRoutesByFullPath {
   '/lists': typeof AuthenticatedListsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/studio': typeof AuthenticatedStudioRoute
+  '/book/$bookId': typeof BookBookIdRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/listen/$bookId': typeof AuthenticatedListenBookIdRoute
+  '/read/$bookId': typeof AuthenticatedReadBookIdRoute
   '/studio/$bookId': typeof AuthenticatedStudioBookIdRoute
   '/checkout/pending/$purchaseId': typeof CheckoutPendingPurchaseIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -161,9 +175,11 @@ export interface FileRoutesByTo {
   '/lists': typeof AuthenticatedListsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/studio': typeof AuthenticatedStudioRoute
+  '/book/$bookId': typeof BookBookIdRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/listen/$bookId': typeof AuthenticatedListenBookIdRoute
+  '/read/$bookId': typeof AuthenticatedReadBookIdRoute
   '/studio/$bookId': typeof AuthenticatedStudioBookIdRoute
   '/checkout/pending/$purchaseId': typeof CheckoutPendingPurchaseIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -183,9 +199,11 @@ export interface FileRoutesById {
   '/_authenticated/lists': typeof AuthenticatedListsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
+  '/book/$bookId': typeof BookBookIdRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/_authenticated/admin/library': typeof AuthenticatedAdminLibraryRoute
   '/_authenticated/listen/$bookId': typeof AuthenticatedListenBookIdRoute
+  '/_authenticated/read/$bookId': typeof AuthenticatedReadBookIdRoute
   '/_authenticated/studio_/$bookId': typeof AuthenticatedStudioBookIdRoute
   '/checkout/pending/$purchaseId': typeof CheckoutPendingPurchaseIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -205,9 +223,11 @@ export interface FileRouteTypes {
     | '/lists'
     | '/profile'
     | '/studio'
+    | '/book/$bookId'
     | '/lists/$listId'
     | '/admin/library'
     | '/listen/$bookId'
+    | '/read/$bookId'
     | '/studio/$bookId'
     | '/checkout/pending/$purchaseId'
     | '/admin/'
@@ -225,9 +245,11 @@ export interface FileRouteTypes {
     | '/lists'
     | '/profile'
     | '/studio'
+    | '/book/$bookId'
     | '/lists/$listId'
     | '/admin/library'
     | '/listen/$bookId'
+    | '/read/$bookId'
     | '/studio/$bookId'
     | '/checkout/pending/$purchaseId'
     | '/admin'
@@ -246,9 +268,11 @@ export interface FileRouteTypes {
     | '/_authenticated/lists'
     | '/_authenticated/profile'
     | '/_authenticated/studio'
+    | '/book/$bookId'
     | '/lists/$listId'
     | '/_authenticated/admin/library'
     | '/_authenticated/listen/$bookId'
+    | '/_authenticated/read/$bookId'
     | '/_authenticated/studio_/$bookId'
     | '/checkout/pending/$purchaseId'
     | '/_authenticated/admin/'
@@ -263,6 +287,7 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  BookBookIdRoute: typeof BookBookIdRoute
   ListsListIdRoute: typeof ListsListIdRoute
   CheckoutPendingPurchaseIdRoute: typeof CheckoutPendingPurchaseIdRoute
 }
@@ -360,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudioRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/book/$bookId': {
+      id: '/book/$bookId'
+      path: '/book/$bookId'
+      fullPath: '/book/$bookId'
+      preLoaderRoute: typeof BookBookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lists/$listId': {
       id: '/lists/$listId'
       path: '/lists/$listId'
@@ -388,6 +420,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedListenBookIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/read/$bookId': {
+      id: '/_authenticated/read/$bookId'
+      path: '/read/$bookId'
+      fullPath: '/read/$bookId'
+      preLoaderRoute: typeof AuthenticatedReadBookIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/studio_/$bookId': {
       id: '/_authenticated/studio_/$bookId'
       path: '/studio/$bookId'
@@ -413,6 +452,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedStudioRoute: typeof AuthenticatedStudioRoute
   AuthenticatedAdminLibraryRoute: typeof AuthenticatedAdminLibraryRoute
   AuthenticatedListenBookIdRoute: typeof AuthenticatedListenBookIdRoute
+  AuthenticatedReadBookIdRoute: typeof AuthenticatedReadBookIdRoute
   AuthenticatedStudioBookIdRoute: typeof AuthenticatedStudioBookIdRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
@@ -425,6 +465,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedStudioRoute: AuthenticatedStudioRoute,
   AuthenticatedAdminLibraryRoute: AuthenticatedAdminLibraryRoute,
   AuthenticatedListenBookIdRoute: AuthenticatedListenBookIdRoute,
+  AuthenticatedReadBookIdRoute: AuthenticatedReadBookIdRoute,
   AuthenticatedStudioBookIdRoute: AuthenticatedStudioBookIdRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
@@ -442,6 +483,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  BookBookIdRoute: BookBookIdRoute,
   ListsListIdRoute: ListsListIdRoute,
   CheckoutPendingPurchaseIdRoute: CheckoutPendingPurchaseIdRoute,
 }

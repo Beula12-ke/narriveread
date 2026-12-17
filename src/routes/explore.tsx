@@ -48,10 +48,7 @@ export const Route = createFileRoute("/explore")({
 });
 
 function BookCard({ book }: { book: ExploreBook }) {
-  const audiobook = book.kind === "audiobook";
-  const target = audiobook
-    ? { to: "/listen/$bookId" as const, params: { bookId: book.id } }
-    : { to: "/library" as const, params: {} };
+  const target = { to: "/book/$bookId" as const, params: { bookId: book.id } };
   return (
     <article className="group overflow-hidden rounded-xl border border-border bg-card transition hover:shadow-md">
       <Link to={target.to} params={target.params} preload="intent" className="block">

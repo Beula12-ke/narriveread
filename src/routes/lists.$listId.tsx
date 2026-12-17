@@ -70,7 +70,7 @@ function PublicList() {
                 return (
                   <Link
                     key={book.id}
-                    to="/listen/$bookId"
+                    to="/book/$bookId"
                     params={{ bookId: book.id }}
                     className="card-hover block overflow-hidden rounded-lg border"
                   >

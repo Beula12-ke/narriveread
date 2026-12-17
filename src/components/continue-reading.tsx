@@ -1,0 +1,74 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { useCoverUrls } from "@/lib/covers";
+import { CoverImage } from "@/components/cover-image";
+import { BookOpen } from "lucide-react";
+
+type ContinueItem = {
+  book_id: string;
+  title: string;
+  author: string;
+  cover_url: string;
+  page: number;
+  total_pages: number;
+  percent: number;
+  updated_at: string;
+};
+
+export function ContinueReading() {
+  const { data } = useQuery({
+    queryKey: ["continue-reading"],
+    staleTime: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("continue_reading", { _limit: 5 });
+      if (error) throw error;
+      return (data ?? []) as ContinueItem[];
+    },
+  });
+
+  const coverMap = useCoverUrls(data?.map((item) => item.cover_url) ?? []);
+
+  if (!data || data.length === 0) return null;
+
+  return (
+    <section className="my-10">
+      <div className="mb-4 flex items-center gap-2">
+        <BookOpen className="h-5 w-5 text-primary" />
+        <h2 className="text-xl font-semibold">Continue reading</h2>
+      </div>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+        {data.map((item) => {
+          const src = item.cover_url ? (coverMap.get(item.cover_url) ?? item.cover_url) : null;
+          return (
+            <Link
+              key={item.book_id}
+              to="/book/$bookId"
+              params={{ bookId: item.book_id }}
+              preload="intent"
+              className="card-hover group block overflow-hidden rounded-lg border bg-card"
+            >
+              <div className="relative aspect-[2/3] bg-muted">
+                <CoverImage src={src} title={item.title} className="h-full w-full" />
+                <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/30">
+                  <div
+                    className="h-full bg-primary"
+                    style={{
+                      width: `${Math.min(100, Math.max(0, Number(item.percent) || 0))}%`,
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="p-3">
+                <p className="line-clamp-1 text-sm font-medium">{item.title}</p>
+                <p className="line-clamp-1 text-xs text-muted-foreground">
+                  {item.author || "Unknown"} · {Math.round(Number(item.percent) || 0)}%
+                </p>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
