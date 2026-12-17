@@ -4,6 +4,51 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Light theme override */
+html.light {
+  --radius: 0.9rem;
+  --background: oklch(0.98 0.008 85);
+  --foreground: oklch(0.12 0.028 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.12 0.028 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.12 0.028 262);
+  --primary: oklch(0.58 0.15 67);
+  --primary-foreground: oklch(0.98 0.008 85);
+  --secondary: oklch(0.94 0.02 85);
+  --secondary-foreground: oklch(0.18 0.028 262);
+  --muted: oklch(0.94 0.02 85);
+  --muted-foreground: oklch(0.45 0.022 260);
+  --accent: oklch(0.94 0.02 85);
+  --accent-foreground: oklch(0.18 0.028 262);
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: oklch(0.98 0.008 85);
+  --border: oklch(0.88 0.02 85);
+  --input: oklch(0.88 0.02 85);
+  --ring: oklch(0.58 0.15 67);
+  --chart-1: oklch(0.58 0.15 67);
+  --chart-2: oklch(0.55 0.11 195);
+  --chart-3: oklch(0.6 0.13 145);
+  --chart-4: oklch(0.58 0.16 25);
+  --chart-5: oklch(0.65 0.1 300);
+  --sidebar: oklch(0.96 0.02 85);
+  --sidebar-foreground: oklch(0.18 0.028 262);
+  --sidebar-primary: oklch(0.58 0.15 67);
+  --sidebar-primary-foreground: oklch(0.98 0.008 85);
+  --sidebar-accent: oklch(0.94 0.02 85);
+  --sidebar-accent-foreground: oklch(0.18 0.028 262);
+  --sidebar-border: oklch(0.88 0.02 85);
+  --sidebar-ring: oklch(0.58 0.15 67);
+  --font-body: "Work Sans", system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --studio-glow: radial-gradient(
+    ellipse 80% 45% at 50% 0%,
+    color-mix(in oklch, var(--primary) 12%, transparent),
+    transparent
+  );
+  --shadow-panel: 0 20px 50px oklch(0 0 0 / 0.1);
+}
+
 /*
  * Design system definition.
  *
@@ -61,7 +106,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-:root {
+html.dark {
   --radius: 0.9rem;
   --background: oklch(0.19 0.028 262);
   --foreground: oklch(0.96 0.012 85);
@@ -1811,8 +1856,9 @@
 }
 
 :focus-visible {
-  outline: 2px solid var(--market-gold);
+  outline: 2px solid var(--ring, #e8a537);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .fade-in {
@@ -1862,12 +1908,22 @@ main > * {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold, #e8a537);
+  outline: 2px solid var(--ring, #e8a537);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   main > * {
     animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

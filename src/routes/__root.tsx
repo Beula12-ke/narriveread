@@ -15,6 +15,7 @@ import { Search } from "lucide-react";
 
 import appCss from "../styles.css?url";
 import { AccountProvider } from "@/components/account-provider";
+import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -185,10 +186,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AccountProvider>
-        <Outlet />
-        <Toaster />
-      </AccountProvider>
+      <ThemeProvider>
+        <AccountProvider>
+          <Outlet />
+          <Toaster />
+        </AccountProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

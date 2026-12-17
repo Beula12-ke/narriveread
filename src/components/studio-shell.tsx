@@ -4,6 +4,7 @@ import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function StudioShell({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
@@ -21,6 +22,7 @@ export function StudioShell({ children, wide }: { children: ReactNode; wide?: bo
             <Button variant="studioNav" asChild>
               <Link to="/account">Account</Link>
             </Button>
+            <ThemeToggle />
           </div>
         </div>
         {children}
