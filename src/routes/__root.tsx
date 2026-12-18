@@ -19,6 +19,7 @@ import { AccountProvider, useAccount } from "@/components/account-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { WelcomeModal } from "@/components/welcome-modal";
+import { Footer } from "@/components/footer";
 
 function NotFoundComponent() {
   return (
@@ -207,6 +208,7 @@ function RootComponent() {
         <AccountProvider>
           <Outlet />
           {user && <WelcomeModal />}
+          <Footer />
           <Toaster />
         </AccountProvider>
       </ThemeProvider>

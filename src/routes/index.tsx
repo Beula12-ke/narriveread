@@ -27,6 +27,7 @@ import {
 import { ContinueListening } from "@/components/continue-listening";
 import { ContinueReading } from "@/components/continue-reading";
 import { RecentlyReturned } from "@/components/recently-returned";
+import { useReveal } from "@/hooks/use-reveal";
 import { useAccount } from "@/components/account-provider";
 import { catalog, genres, type CatalogBook } from "@/lib/catalog";
 import { pageHead } from "@/lib/page-head";
@@ -51,6 +52,10 @@ function Index() {
   const [book, setBook] = useState<CatalogBook | null>(null);
   const [featured, setFeatured] = useState(0);
   const pageRef = useRef<HTMLDivElement>(null);
+  const continueReadingRef = useReveal<HTMLDivElement>();
+  const continueListeningRef = useReveal<HTMLDivElement>();
+  const recentlyReturnedRef = useReveal<HTMLDivElement>();
+  const featuredRef = useReveal<HTMLDivElement>();
   const { user } = useAccount();
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -144,10 +149,17 @@ function Index() {
           <span className="flourish-icon">✦</span>
           <span />
         </div>
-        {user ? <ContinueReading /> : null}
-        {user ? <ContinueListening /> : null}
-        {user ? <RecentlyReturned /> : null}
-        <section className="featured-band reveal fade-in">
+        <div ref={continueReadingRef} className="reveal-wrapper">
+          {user ? <ContinueReading /> : null}
+        </div>
+        <div ref={continueListeningRef} className="reveal-wrapper">
+          {user ? <ContinueListening /> : null}
+        </div>
+        <div ref={recentlyReturnedRef} className="reveal-wrapper">
+          {user ? <RecentlyReturned /> : null}
+        </div>
+        <div ref={featuredRef} className="reveal-wrapper">
+          <section className="featured-band reveal fade-in">
           <div className="section-heading">
             <div>
               <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Curated for you</p>
@@ -251,6 +263,7 @@ function Index() {
             English · Swahili · French<span>Stories without borders</span>
           </p>
         </section>
+        </div>
         <section className="market-section reveal">
           <div className="section-heading">
             <div>

@@ -2,12 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Headphones, Moon, Pause, Play, Redo2, SkipBack, SkipForward, Undo2 } from "lucide-react";
+import { Headphones, Moon, Pause, Play, Redo2, SkipBack, SkipForward, Star, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { StarRating } from "@/components/rating";
 import { StudioShell } from "@/components/studio-shell";
 import { pageHead } from "@/lib/page-head";
 import { useCoverUrls } from "@/lib/covers";
@@ -140,6 +139,29 @@ function PlayerView({
   const covers = useCoverUrls([book.cover_url]);
   const current = chapters.find((c) => c.id === currentId)!;
   const byId = new Map(chapters.map((c) => [c.id, c]));
+
+  const { data: rating = null } = useQuery({
+    enabled: Boolean(userId),
+    queryKey: ["book-rating", book.id, userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("book_ratings")
+        .select("rating")
+        .eq("book_id", book.id)
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) throw error;
+      return data?.rating ?? null;
+    },
+    staleTime: 60_000,
+  });
+
+  async function rateBook(next: number) {
+    const { error } = await supabase
+      .from("book_ratings")
+      .upsert({ book_id: book.id, user_id: userId, rating: next }, { onConflict: "book_id,user_id" });
+    if (error) toast.error(error instanceof Error ? error.message : "Could not save your rating.");
+  }
 
   const save = useCallback(
     async (position: number, chapterId = currentId) => {
@@ -354,7 +376,24 @@ function PlayerView({
               Chapter {chapters.indexOf(current) + 1} of {chapters.length}:{" "}
               <span className="font-medium">{current.title}</span>
             </p>
-            <StarRating bookId={book.id} className="mt-2" />
+            <div className="flex items-center gap-1 mt-2">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-label={`Rate ${n} stars`}
+                  onClick={() => void rateBook(n)}
+                  className="group/star p-0.5"
+                >
+                  <Star
+                    className={`h-5 w-5 transition-transform duration-150 group-hover/star:scale-125 ${n <= (rating ?? 0) ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground hover:text-yellow-400"}`}
+                  />
+                </button>
+              ))}
+              <span className="ml-1 text-xs text-muted-foreground">
+                {rating === null ? "Rate this book" : `Your rating · ${rating}/5`}
+              </span>
+            </div>
           </div>
           <audio
             ref={audio}
