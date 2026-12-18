@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCoverUrls } from "@/lib/covers";
 import { CoverImage } from "@/components/cover-image";
 import { BookOpen } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type ContinueItem = {
   book_id: string;
@@ -33,9 +34,9 @@ export function ContinueReading() {
 
   return (
     <section className="my-10">
-      <div className="mb-4 flex items-center gap-2">
-        <BookOpen className="h-5 w-5 text-primary" />
-        <h2 className="text-xl font-semibold">Continue reading</h2>
+      <div className="mb-4">
+        <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Pick up where you left off</p>
+        <h2 className="mt-1 text-xl font-semibold">Continue reading</h2>
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
         {data.map((item) => {
@@ -46,7 +47,7 @@ export function ContinueReading() {
               to="/book/$bookId"
               params={{ bookId: item.book_id }}
               preload="intent"
-              className="card-hover group block overflow-hidden rounded-lg border bg-card"
+              className="book-card group block overflow-hidden rounded-lg border bg-card"
             >
               <div className="relative aspect-[2/3] bg-muted">
                 <CoverImage src={src} title={item.title} className="h-full w-full" />

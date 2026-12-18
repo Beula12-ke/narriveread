@@ -1913,6 +1913,215 @@ main > * {
   border-radius: 4px;
 }
 
+/* === Tier 1: Hero & Section Polish === */
+
+/* Hero underline flourish */
+.hero-underline {
+  position: relative;
+  display: inline-block;
+}
+.hero-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 8px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8'%3E%3Cpath d='M2 6 Q 150 -2 298 6' stroke='%23e8a537' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* Hero grain overlay */
+.hero-grain {
+  position: relative;
+}
+.hero-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* Animated waveform */
+@keyframes wave-pulse {
+  0%, 100% { transform: scaleY(0.6); }
+  50% { transform: scaleY(1); }
+}
+.wave-bar {
+  transform-origin: center;
+  animation: wave-pulse 1.6s ease-in-out infinite;
+}
+.wave-bar:nth-child(2n) { animation-delay: 0.15s; }
+.wave-bar:nth-child(3n) { animation-delay: 0.3s; }
+
+/* Book card spine treatment */
+.book-card {
+  position: relative;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 12px 32px -12px rgba(0, 0, 0, 0.25);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms;
+}
+.book-card:hover {
+  transform: translateY(-4px) rotate(-0.3deg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), 0 24px 48px -16px rgba(0, 0, 0, 0.4);
+}
+.book-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: linear-gradient(90deg, rgba(0,0,0,0.25), rgba(0,0,0,0));
+  border-top-left-radius: 0.5rem;
+  border-bottom-left-radius: 0.5rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Typography: display serif + lining numerals */
+h1, h2, h3, .display {
+  font-feature-settings: "liga" 1, "dlig" 1, "onum" 0, "lnum" 1;
+  letter-spacing: -0.015em;
+}
+h1, h2, .headline {
+  text-wrap: balance;
+}
+
+/* === Tier 2: Motion & Feel === */
+
+/* Staggered card entrance */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.book-card {
+  animation: card-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.book-card:nth-child(1) { animation-delay: 0ms; }
+.book-card:nth-child(2) { animation-delay: 40ms; }
+.book-card:nth-child(3) { animation-delay: 80ms; }
+.book-card:nth-child(4) { animation-delay: 120ms; }
+.book-card:nth-child(5) { animation-delay: 160ms; }
+.book-card:nth-child(n+6) { animation-delay: 200ms; }
+
+/* Button micro-interaction */
+button, a[role="button"] {
+  transition: transform 160ms;
+}
+button:active, a[role="button"]:active {
+  transform: scale(0.97);
+  transition: transform 80ms;
+}
+
+/* Link underline animation */
+.link-anim {
+  position: relative;
+}
+.link-anim::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.link-anim:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* === Tier 3: Hero & Section Polish === */
+
+/* Carousel gradient edges */
+.carousel-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+/* Gold divider flourishes */
+.divider-flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--primary);
+  opacity: 0.6;
+}
+.divider-flourish span:first-child,
+.divider-flourish span:last-child {
+  width: 3rem;
+  height: 1px;
+  background: currentColor;
+}
+.divider-flourish .flourish-icon {
+  font-size: 1.25rem;
+}
+
+/* Header on scroll */
+header {
+  transition: padding 200ms, background 200ms, backdrop-filter 200ms;
+}
+header.scrolled {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  background: color-mix(in oklch, var(--background) 80%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+/* === Tier 4: Small "Wow" Details === */
+
+/* Book hover cover peek */
+.book-card img {
+  transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.book-card:hover img {
+  transform: scale(1.04);
+}
+
+/* Skeleton shimmer */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    color-mix(in oklch, var(--muted) 70%, white) 50%,
+    var(--muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
+  border-radius: 5px;
+  border: 2px solid var(--background);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklch, var(--muted-foreground) 50%, transparent);
+}
+
+/* Focus ring per theme */
+html.light :focus-visible {
+  outline-color: #c8871a;
+}
+html.dark :focus-visible {
+  outline-color: #e8a537;
+}
+
 @media (prefers-reduced-motion: reduce) {
   main > * {
     animation: none;

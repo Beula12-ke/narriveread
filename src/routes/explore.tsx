@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X, BookOpen } from "lucide-react";
 import { Marketplace } from "@/components/marketplace";
 import { RecommendedCarousel } from "@/components/recommended-carousel";
 import { RouteError } from "@/components/route-error";
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/explore")({
 function BookCard({ book }: { book: ExploreBook }) {
   const target = { to: "/book/$bookId" as const, params: { bookId: book.id } };
   return (
-    <article className="group overflow-hidden rounded-xl border border-border bg-card transition hover:shadow-md">
+    <article className="book-card group overflow-hidden rounded-xl border border-border bg-card">
       <Link to={target.to} params={target.params} preload="intent" className="block">
         <CoverImage src={book.coverUrl} title={book.title} className="aspect-[2/3] w-full" />
       </Link>
@@ -204,7 +204,10 @@ function Explore() {
     <Marketplace>
       <div className="market-page-heading">
         <div>
-          <h1>Explore Audiobooks</h1>
+          <p className="text-xs uppercase tracking-[0.18em] text-primary/80">The catalogue</p>
+          <h1 className="mt-1 text-xl font-semibold">
+            {query ? `Results for "${query}"` : author ? `Books by ${author}` : "Explore Audiobooks"}
+          </h1>
         </div>
         <div className="catalog-filters">
           <SlidersHorizontal size={17} />
@@ -261,7 +264,7 @@ function Explore() {
         <div className="catalog-grid">
           {Array.from({ length: 8 }).map((_, index) => (
             <div key={index} className="overflow-hidden rounded-xl border border-border bg-card">
-              <Skeleton className="aspect-[2/3] w-full rounded-none" />
+              <Skeleton className="aspect-[2/3] w-full rounded-none skeleton-shimmer" />
               <div className="space-y-2 p-3">
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-3 w-1/2" />
@@ -282,12 +285,14 @@ function Explore() {
           </Button>
         </div>
       ) : books.length === 0 ? (
-        <div className="catalog-empty">
-          <h2>No books found</h2>
-          <p>Try another title, author or category.</p>
-          <Button variant="link" className="mt-3" onClick={clearFilters}>
-            Clear filters
-          </Button>
+        <div className="rounded-lg border border-dashed p-12 text-center">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+            <BookOpen className="h-8 w-8 text-primary" />
+          </div>
+          <h3 className="mt-4 text-lg font-semibold">No books match</h3>
+            <p className="mx-auto mt-2 max-w-xs text-sm text-muted-foreground">
+              {query ? "Try a different search." : "Check back soon — new titles are added regularly."}
+            </p>
         </div>
       ) : (
         <div className="catalog-grid">

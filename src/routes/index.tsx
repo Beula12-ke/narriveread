@@ -76,7 +76,7 @@ function Index() {
   return (
     <Marketplace>
       <div ref={pageRef}>
-        <section className="market-hero">
+        <section className="market-hero hero-grain">
           <video
             className="market-hero-video"
             autoPlay
@@ -105,7 +105,7 @@ function Index() {
             </span>
             <p className="hero-brand-name">NARRIVA READ</p>
             <h1>
-              Great Stories.
+              Great <span className="hero-underline">Stories</span>.
               <br />
               Now Speak to You.
             </h1>
@@ -129,7 +129,7 @@ function Index() {
             </div>
             <div className="hero-sound" aria-hidden="true">
               {Array.from({ length: 24 }, (_, i) => (
-                <span key={i} />
+                <span key={i} className="wave-bar" />
               ))}
             </div>
             <p className="hero-footnote">
@@ -138,12 +138,18 @@ function Index() {
             </p>
           </div>
         </section>
+        <div className="divider-flourish" aria-hidden="true">
+          <span />
+          <span className="flourish-icon">✦</span>
+          <span />
+        </div>
         {user ? <ContinueReading /> : null}
         {user ? <ContinueListening /> : null}
         <section className="featured-band reveal fade-in">
           <div className="section-heading">
             <div>
-              <h2>Featured Today</h2>
+              <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Curated for you</p>
+              <h2 className="mt-1 text-2xl font-semibold">Featured Today</h2>
               {!realFeatured.length && <DemoLabel />}
             </div>
             <div className="carousel-controls">
@@ -166,8 +172,8 @@ function Index() {
                 <ChevronRight />
               </Button>
             </div>
-          </div>
-          <div className="featured-grid">
+            </div>
+            <div className="carousel-mask featured-grid">
             {[0, 1, 2].slice(0, Math.min(3, featuredBooks.length)).map((offset) => {
               const b = featuredBooks[(featured + offset) % featuredBooks.length];
               if (!b) return null;
@@ -245,7 +251,10 @@ function Index() {
         </section>
         <section className="market-section reveal">
           <div className="section-heading">
-            <h2>Popular Categories</h2>
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Browse by genre</p>
+              <h2 className="mt-1 text-2xl font-semibold">Popular Categories</h2>
+            </div>
             <Button variant="marketGhost" asChild>
               <Link to="/explore">
                 View all
@@ -272,7 +281,10 @@ function Index() {
           ].map((collection) => (
             <div className="collection-column" key={collection.title}>
               <div className="section-heading">
-                <h2>{collection.title}</h2>
+                <div>
+                  <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Curated collections</p>
+                  <h2 className="mt-1 text-xl font-semibold">{collection.title}</h2>
+                </div>
                 <span className="collection-badge">{collection.badge}</span>
               </div>
               <div className="collection-books">
@@ -286,8 +298,8 @@ function Index() {
         </section>
         <section className="intro-section market-section reveal">
           <div>
-            <p className="market-kicker">MEET NARRIVA READ</p>
-            <h2>
+            <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Meet Narriva Read</p>
+            <h2 className="mt-1 text-3xl font-semibold">
               Your next chapter,
               <br />
               out loud.
@@ -305,7 +317,8 @@ function Index() {
               <Sparkles size={14} />
               How Narriva Read Works
             </span>
-            <h2>From Manuscript to Marketplace in 3 Steps</h2>
+            <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Three simple steps</p>
+            <h2 className="mt-1 text-3xl font-semibold">From Manuscript to Marketplace in 3 Steps</h2>
             <p>
               Designed for authors who want to publish without compromising quality. No studio
               needed.
@@ -349,6 +362,7 @@ function Index() {
             {
               title: "For Authors & Publishers",
               dark: true,
+              kicker: "Publish with confidence",
               items: [
                 "No upfront inventory, instant global audio",
                 "Edit extracted text before generation",
@@ -360,6 +374,7 @@ function Index() {
             {
               title: "For Listeners",
               dark: false,
+              kicker: "Listen on your terms",
               items: [
                 "Resume from last position across devices",
                 "15s skip, speed 0.75x–2.0x, sleep timer",
@@ -368,9 +383,10 @@ function Index() {
                 "Own your purchases — listen rights explained",
               ],
             },
-          ].map((a) => (
+            ].map((a) => (
             <div className={`audience-column${a.dark ? " audience-dark" : ""}`} key={a.title}>
-              <h2>{a.title}</h2>
+              <p className="text-xs uppercase tracking-[0.18em] text-primary/80">{a.kicker}</p>
+              <h2 className="mt-1">{a.title}</h2>
               <ul>
                 {a.items.map((item) => (
                   <li key={item}>
@@ -391,7 +407,8 @@ function Index() {
         <section className="market-section reveal">
           <div className="section-heading">
             <div>
-              <h2>Simple, Transparent Pricing</h2>
+              <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Simple pricing</p>
+              <h2 className="mt-1 text-2xl font-semibold">Simple, Transparent Pricing</h2>
               <p>
                 Publishing fees one-time. Listening pay-per-book. Commission 70/30 author/platform.
               </p>
@@ -410,7 +427,10 @@ function Index() {
         </section>
         <section className="testimonial-section market-section reveal">
           <div className="section-heading">
-            <h2>From the community</h2>
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Community voices</p>
+              <h2 className="mt-1 text-2xl font-semibold">From the community</h2>
+            </div>
             <span className="demo-label">Reference testimonials · not verified</span>
           </div>
           <div className="testimonial-grid">

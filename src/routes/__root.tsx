@@ -8,6 +8,7 @@ import {
   useRouterState,
   HeadContent,
   Scripts,
+  ScrollRestoration,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -167,13 +168,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const onScroll = () => {
+      const header = document.querySelector("header");
+      if (header) {
+        header.classList.toggle("scrolled", window.scrollY > 20);
+      }
+    };
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body>
-        {children}
+        <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur">
+          {children}
+        </header>
+        <ScrollRestoration />
         <Scripts />
       </body>
     </html>

@@ -79,7 +79,7 @@ export function RecommendedCarousel() {
       </div>
       <div
         ref={scrollRef}
-        className="flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2"
+        className="carousel-mask flex gap-4 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-2"
       >
         {recs.map((book) => {
           const src = book.cover_url ? (covers.get(book.cover_url) ?? book.cover_url) : null;

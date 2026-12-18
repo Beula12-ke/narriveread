@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { BookOpen, CreditCard, Headphones, UserRound } from "lucide-react";
+import { BookOpen, Clock, CreditCard, Flame, Headphones, Library, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -47,11 +47,20 @@ const KindIcon = ({ kind }: { kind: string }) =>
   );
 const when = (d: string) => new Date(d).toLocaleDateString();
 
-function StatCard({ label, value }: { label: string; value: string | number }) {
+function StatCard({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: string | number;
+  icon?: ReactNode;
+}) {
   return (
-    <div className="rounded-xl border border-border bg-background p-3">
+    <div className="group rounded-lg border p-4 transition hover:border-primary/50">
+      {icon && <div className="mb-2 text-primary opacity-70 group-hover:opacity-100">{icon}</div>}
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-xl font-semibold">{value}</p>
+      <p className="mt-1 text-2xl font-semibold">{value}</p>
     </div>
   );
 }
@@ -273,16 +282,21 @@ function Activity() {
           </p>
         ) : stats.data ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <StatCard label="Books read" value={stats.data.books_read} />
-            <StatCard label="Audiobooks finished" value={stats.data.books_finished} />
+            <StatCard label="Books read" value={stats.data.books_read} icon={<BookOpen className="h-5 w-5" />} />
+            <StatCard label="Audiobooks finished" value={stats.data.books_finished} icon={<Headphones className="h-5 w-5" />} />
             <StatCard
               label="Listening time"
               value={`${Math.floor(stats.data.listening_seconds / 3600)}h ${Math.floor(
                 (stats.data.listening_seconds % 3600) / 60,
               )}m`}
+              icon={<Clock className="h-5 w-5" />}
             />
-            <StatCard label="In library" value={stats.data.library_count} />
-            <StatCard label="Reading streak" value={`${streak} day${streak === 1 ? "" : "s"}`} />
+            <StatCard label="In library" value={stats.data.library_count} icon={<Library className="h-5 w-5" />} />
+            <StatCard
+              label="Reading streak"
+              value={`${streak} day${streak === 1 ? "" : "s"}`}
+              icon={<Flame className="h-5 w-5" />}
+            />
           </div>
         ) : null}
       </Section>
