@@ -15,9 +15,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Search } from "lucide-react";
 
 import appCss from "../styles.css?url";
-import { AccountProvider } from "@/components/account-provider";
+import { AccountProvider, useAccount } from "@/components/account-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { WelcomeModal } from "@/components/welcome-modal";
 
 function NotFoundComponent() {
   return (
@@ -197,6 +198,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { user } = useAccount();
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -204,6 +206,7 @@ function RootComponent() {
       <ThemeProvider>
         <AccountProvider>
           <Outlet />
+          {user && <WelcomeModal />}
           <Toaster />
         </AccountProvider>
       </ThemeProvider>

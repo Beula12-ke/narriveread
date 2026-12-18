@@ -152,8 +152,17 @@ function PlayerView({
         playback_rate: rate,
         updated_at: new Date().toISOString(),
       });
+      const percent = Math.round(
+        (Number(position) / Math.max(Number(current.duration_seconds), 1)) * 100,
+      );
+      const wasNewlyFinished =
+        percent >= 99 && !localStorage.getItem(`narriva-finished-${book.id}`);
+      if (wasNewlyFinished && book.title) {
+        localStorage.setItem(`narriva-finished-${book.id}`, "1");
+        toast.success(`You finished "${book.title}". Well done.`, { duration: 6000 });
+      }
     },
-    [userId, book.id, currentId, rate],
+    [userId, book.id, currentId, rate, current.duration_seconds, book.title],
   );
 
   // Fetch a signed link whenever the chapter changes.

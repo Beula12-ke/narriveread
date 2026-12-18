@@ -24,6 +24,8 @@ type ExploreBook = {
   language: string;
   coverPath: string | null;
   coverUrl: string | null;
+  featured_rank: number | null;
+  created_at: string;
 };
 
 export const Route = createFileRoute("/explore")({
@@ -52,7 +54,19 @@ function BookCard({ book }: { book: ExploreBook }) {
   return (
     <article className="book-card group overflow-hidden rounded-xl border border-border bg-card">
       <Link to={target.to} params={target.params} preload="intent" className="block">
-        <CoverImage src={book.coverUrl} title={book.title} className="aspect-[2/3] w-full" />
+        <div className="relative aspect-[2/3] bg-muted">
+          <CoverImage src={book.coverUrl} title={book.title} className="h-full w-full" />
+          {book.featured_rank != null && (
+            <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">
+              Featured
+            </span>
+          )}
+          {new Date(book.created_at).getTime() > Date.now() - 14 * 86400000 && (
+            <span className="absolute right-2 top-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+              New
+            </span>
+          )}
+        </div>
       </Link>
       <div className="space-y-1 p-3">
         <Link
@@ -94,6 +108,8 @@ function Explore() {
     category: string;
     language: string;
     cover_url: string | null;
+    featured_rank: number | null;
+    created_at: string;
   };
 
   const toExploreBook = (book: ExploreRow): ExploreBook => ({
@@ -105,6 +121,8 @@ function Explore() {
     language: book.language,
     coverPath: book.cover_url,
     coverUrl: null,
+    featured_rank: book.featured_rank,
+    created_at: book.created_at,
   });
 
   const booksQuery = useQuery({
@@ -115,7 +133,7 @@ function Explore() {
       const base = () => {
         let request = supabase
           .from("books")
-          .select("id,title,author,cover_url,kind,category,language")
+          .select("id,title,author,cover_url,kind,category,language,featured_rank,created_at")
           .eq("status", "ready")
           .eq("review_status", "approved");
         if (author.trim()) request = request.ilike("author", `%${author.trim()}%`);
@@ -166,6 +184,8 @@ function Explore() {
         language: book.language,
         coverPath: null,
         coverUrl: book.coverUrl,
+        featured_rank: null,
+        created_at: "",
       }));
     },
   });

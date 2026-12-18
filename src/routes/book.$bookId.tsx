@@ -7,6 +7,7 @@ import { CoverImage } from "@/components/cover-image";
 import { Marketplace } from "@/components/marketplace";
 import { pageHead } from "@/lib/page-head";
 import { getPublicBook } from "@/lib/public-books.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/book/$bookId")({
   head: () =>
@@ -41,6 +42,24 @@ function PublicBookDetail() {
     queryKey: ["public-book", bookId],
     queryFn: () => fetchBook({ data: bookId }),
     staleTime: 60_000,
+  });
+
+  const { data: related = [] } = useQuery({
+    queryKey: ["related-author", book?.author, book?.id],
+    enabled: Boolean(book?.author),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("books")
+        .select("id,title,author,cover_url")
+        .eq("status", "ready")
+        .eq("review_status", "approved")
+        .eq("author", book!.author)
+        .neq("id", book!.id)
+        .limit(4);
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
   if (isLoading) {
@@ -105,6 +124,36 @@ function PublicBookDetail() {
               <p className="text-sm leading-relaxed">{book.description}</p>
             ) : (
               <p className="text-sm text-muted-foreground">No description available.</p>
+            )}
+
+            {related.length > 0 && (
+              <div className="mt-10">
+                <h2 className="text-lg font-semibold">Also by {book.author}</h2>
+                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {related.map((b: any) => (
+                    <Link
+                      key={b.id}
+                      to="/book/$bookId"
+                      params={{ bookId: b.id }}
+                      preload="intent"
+                      className="book-card block overflow-hidden rounded-lg border"
+                    >
+                      <div className="aspect-[2/3] bg-muted">
+                        {b.cover_url ? (
+                          <img src={b.cover_url} alt={b.title} loading="lazy" className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+                            {b.title.charAt(0)}
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-2">
+                        <p className="line-clamp-1 text-sm font-medium">{b.title}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
             )}
 
             <div className="flex flex-wrap items-center gap-4 text-sm">

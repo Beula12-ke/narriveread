@@ -15,6 +15,8 @@ type ContinueItem = {
   total_pages: number;
   percent: number;
   updated_at: string;
+  featured_rank: number | null;
+  created_at: string;
 };
 
 export function ContinueReading() {
@@ -51,6 +53,16 @@ export function ContinueReading() {
             >
               <div className="relative aspect-[2/3] bg-muted">
                 <CoverImage src={src} title={item.title} className="h-full w-full" />
+                {item.featured_rank != null && (
+                  <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">
+                    Featured
+                  </span>
+                )}
+                {new Date(item.created_at).getTime() > Date.now() - 14 * 86400000 && (
+                  <span className="absolute right-2 top-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                    New
+                  </span>
+                )}
                 <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/30">
                   <div
                     className="h-full bg-primary"

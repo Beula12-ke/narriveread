@@ -582,7 +582,9 @@ export type Database = {
           book_id: string;
           chapter_id: string | null;
           cover_url: string;
+          created_at: string;
           duration_seconds: number | null;
+          featured_rank: number | null;
           position_seconds: number;
           progress_pct: number;
           title: string;
@@ -595,6 +597,8 @@ export type Database = {
           author: string;
           book_id: string;
           cover_url: string;
+          created_at: string;
+          featured_rank: number | null;
           page: number;
           percent: number;
           title: string;
