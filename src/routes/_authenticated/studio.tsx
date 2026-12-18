@@ -27,6 +27,7 @@ import {
 import { createAudiobook } from "@/lib/studio.functions";
 import { myContributorStatus } from "@/lib/contributor.functions";
 import { hashFile, sendChunks, validateBookFile } from "@/lib/book-upload";
+import { MySubmissions } from "@/components/my-submissions";
 
 export const Route = createFileRoute("/_authenticated/studio")({
   head: () =>
@@ -112,6 +113,10 @@ function Studio() {
           .
         </div>
       )}
+      <section className="mb-10">
+        <h2 className="mb-4 text-xl font-semibold">My submissions</h2>
+        <MySubmissions />
+      </section>
       <div className="flex flex-wrap gap-2">
         <Button
           variant={mode === "ebook" ? "studio" : "studioNav"}

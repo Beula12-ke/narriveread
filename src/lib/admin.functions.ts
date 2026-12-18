@@ -821,3 +821,123 @@ export const importBooksCsv = createServerFn({ method: "POST" })
       errors: bad.slice(0, 20),
     };
   });
+
+// ===========================================================================
+// Edit / delete books — admin or owner (if draft/pending)
+// ===========================================================================
+
+const updateBookSchema = z.object({
+  bookId: z.string().uuid(),
+  title: z.string().min(1).max(300).optional(),
+  author: z.string().max(200).optional(),
+  description: z.string().max(10000).optional(),
+  category: z.string().max(60).optional(),
+  language: z.string().max(60).optional(),
+  isbn: z.string().max(40).optional(),
+  tags: z.array(z.string().max(40)).max(20).optional(),
+  cover_url: z.string().max(1000).optional(),
+  kind: z.enum(["ebook", "audiobook"]).optional(),
+  format: z.enum(["pdf", "epub", "audio"]).optional(),
+});
+
+export const updateBook = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => updateBookSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const roles = await getRoles({ supabase: context.supabase, userId: context.userId });
+    const isAdmin = Boolean(roles.admin);
+
+    const { data: book, error: bErr } = await supabaseAdmin
+      .from("books")
+      .select("id, uploaded_by, review_status, status")
+      .eq("id", data.bookId)
+      .maybeSingle();
+    if (bErr || !book) throw new Error("Book not found");
+
+    const isOwner = book.uploaded_by === context.userId;
+    const canEdit = isAdmin || (isOwner && book.review_status !== "approved");
+    if (!canEdit) throw new Error("Not allowed to edit this book");
+
+    const { bookId, ...updates } = data;
+    if (Object.keys(updates).length === 0) return { ok: true };
+
+    const cleanUpdates = Object.fromEntries(
+      Object.entries(updates).filter(([, v]) => v !== undefined),
+    );
+
+    const { error } = await supabaseAdmin
+      .from("books")
+      .update({ ...cleanUpdates, updated_at: new Date().toISOString() })
+      .eq("id", bookId);
+    if (error) throw error;
+
+    return { ok: true };
+  });
+
+// ---------------------------------------------------------------------------
+
+const deleteBookSchema = z.object({ bookId: z.string().uuid() });
+
+export const deleteBook = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => deleteBookSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const roles = await getRoles({ supabase: context.supabase, userId: context.userId });
+    const isAdmin = Boolean(roles.admin);
+
+    const { data: book } = await supabaseAdmin
+      .from("books")
+      .select("id, uploaded_by, review_status, cover_url, storage_path")
+      .eq("id", data.bookId)
+      .maybeSingle();
+    if (!book) throw new Error("Book not found");
+
+    const isOwner = book.uploaded_by === context.userId;
+    const canDelete = isAdmin || (isOwner && book.review_status !== "approved");
+    if (!canDelete) throw new Error("Not allowed to delete this book");
+
+    // Remove cover from storage if present
+    if (book.cover_url) {
+      await supabaseAdmin.storage.from("book-covers").remove([book.cover_url]).catch(() => {});
+    }
+
+    // Delete the row (cascades to chapters, ratings, progress, list items)
+    const { error } = await supabaseAdmin.from("books").delete().eq("id", data.bookId);
+    if (error) throw error;
+
+    // Audit log
+    const { data: actor } = await supabaseAdmin.auth.getUser();
+    // @ts-expect-error moderation_actions not in generated types
+    const modActions = supabaseAdmin.from("moderation_actions") as unknown as {
+      insert: (data: Record<string, unknown>) => Promise<unknown>;
+    };
+    await modActions.insert({
+      actor_id: actor.user?.id ?? "00000000-0000-0000-0000-000000000000",
+      actor_email: actor.user?.email ?? "",
+      target_type: "book",
+      target_id: data.bookId,
+      action: "archive",
+      note: "deleted",
+    });
+
+    return { ok: true };
+  });
+
+// ---------------------------------------------------------------------------
+// My submissions — books uploaded by the current user
+// ---------------------------------------------------------------------------
+
+export const mySubmissions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("books")
+      .select("id,title,author,cover_url,kind,status,review_status,review_note,created_at,updated_at,submitted_at")
+      .eq("uploaded_by", context.userId)
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    return data ?? [];
+  });
