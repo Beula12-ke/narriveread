@@ -5,6 +5,8 @@ import { useAccount } from "@/components/account-provider";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordStrength } from "@/components/password-strength";
+import { isStrongEnough, checkPassword } from "@/lib/password-rules";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/page-head";
 
@@ -27,6 +29,9 @@ function Auth() {
   const [suDisplayName, setSuDisplayName] = useState("");
   const navigate = useNavigate();
   const { user } = useAccount();
+
+  const passwordCheck = checkPassword(suPassword);
+  const passwordOk = mode === "signin" || isStrongEnough(suPassword);
   async function finishAuth(userId: string) {
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
     const isAdmin = (roles ?? []).some((r) => r.role === "admin");
@@ -54,8 +59,8 @@ function Auth() {
 
   async function handleSignUp(e: FormEvent) {
     e.preventDefault();
-    if (suPassword.length < 8) {
-      toast.error("Password must be at least 8 characters");
+    if (mode === "signup" && !isStrongEnough(suPassword)) {
+      toast.error("Pick a stronger password first — see the checklist below.");
       return;
     }
     setBusy(true);
@@ -234,8 +239,13 @@ function Auth() {
                     onChange={(e) => setSuPassword(e.target.value)}
                   />
                 </label>
+                <PasswordStrength password={suPassword} />
                 <div className="auth-actions">
-                  <Button variant="studio" className="w-full" disabled={busy}>
+                  <Button
+                    variant="studio"
+                    className="w-full"
+                    disabled={busy || (mode === "signup" && !passwordOk)}
+                  >
                     {busy ? "Creating account…" : "Create account"}
                   </Button>
                 </div>

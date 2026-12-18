@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordStrength } from "@/components/password-strength";
+import { isStrongEnough } from "@/lib/password-rules";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/page-head";
 
@@ -53,6 +55,10 @@ function ResetPassword() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!isStrongEnough(password)) {
+      toast.error("Pick a stronger password first — see the checklist below.");
+      return;
+    }
     setBusy(true);
     try {
       const { error } = await supabase.auth.updateUser({ password });
@@ -76,20 +82,21 @@ function ResetPassword() {
           <h1>Reset your password</h1>
           {valid && !done ? (
             <form className="auth-form" onSubmit={submit}>
-              <label className="form-field">
-                New password
-                <Input
-                  type="password"
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
-              <Button variant="studio" disabled={busy}>
-                {busy ? "Saving…" : "Save new password"}
-              </Button>
+          <label className="form-field">
+            New password
+            <Input
+              type="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          <PasswordStrength password={password} />
+          <Button variant="studio" disabled={busy || !isStrongEnough(password)}>
+            {busy ? "Saving…" : "Save new password"}
+          </Button>
             </form>
           ) : done ? (
             <p className="auth-subtitle">

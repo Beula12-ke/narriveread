@@ -22,6 +22,7 @@ import { Route as AuthenticatedLibraryRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedListsRouteImport } from './routes/_authenticated/lists'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated.profile'
 import { Route as AuthenticatedStudioRouteImport } from './routes/_authenticated/studio'
+import { Route as ApiValidatePasswordRouteImport } from './routes/api.validate-password'
 import { Route as BookBookIdRouteImport } from './routes/book.$bookId'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
@@ -96,6 +97,11 @@ const AuthenticatedStudioRoute = AuthenticatedStudioRouteImport.update({
   path: '/studio',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiValidatePasswordRoute = ApiValidatePasswordRouteImport.update({
+  id: '/api/validate-password',
+  path: '/api/validate-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BookBookIdRoute = BookBookIdRouteImport.update({
   id: '/book/$bookId',
   path: '/book/$bookId',
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/lists': typeof AuthenticatedListsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/studio': typeof AuthenticatedStudioRoute
+  '/api/validate-password': typeof ApiValidatePasswordRoute
   '/book/$bookId': typeof BookBookIdRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/lists': typeof AuthenticatedListsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/studio': typeof AuthenticatedStudioRoute
+  '/api/validate-password': typeof ApiValidatePasswordRoute
   '/book/$bookId': typeof BookBookIdRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
@@ -208,6 +216,7 @@ export interface FileRoutesById {
   '/_authenticated/lists': typeof AuthenticatedListsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/studio': typeof AuthenticatedStudioRoute
+  '/api/validate-password': typeof ApiValidatePasswordRoute
   '/book/$bookId': typeof BookBookIdRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/profile'
     | '/studio'
+    | '/api/validate-password'
     | '/book/$bookId'
     | '/lists/$listId'
     | '/admin/import'
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/profile'
     | '/studio'
+    | '/api/validate-password'
     | '/book/$bookId'
     | '/lists/$listId'
     | '/admin/import'
@@ -280,6 +291,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lists'
     | '/_authenticated/profile'
     | '/_authenticated/studio'
+    | '/api/validate-password'
     | '/book/$bookId'
     | '/lists/$listId'
     | '/_authenticated/admin/import'
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiValidatePasswordRoute: typeof ApiValidatePasswordRoute
   BookBookIdRoute: typeof BookBookIdRoute
   ListsListIdRoute: typeof ListsListIdRoute
   CheckoutPendingPurchaseIdRoute: typeof CheckoutPendingPurchaseIdRoute
@@ -397,6 +410,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/studio'
       preLoaderRoute: typeof AuthenticatedStudioRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/api/validate-password': {
+      id: '/api/validate-password'
+      path: '/api/validate-password'
+      fullPath: '/api/validate-password'
+      preLoaderRoute: typeof ApiValidatePasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/book/$bookId': {
       id: '/book/$bookId'
@@ -505,6 +525,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiValidatePasswordRoute: ApiValidatePasswordRoute,
   BookBookIdRoute: BookBookIdRoute,
   ListsListIdRoute: ListsListIdRoute,
   CheckoutPendingPurchaseIdRoute: CheckoutPendingPurchaseIdRoute,
