@@ -80,37 +80,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export function HeaderSearch() {
   const navigate = useNavigate();
-  const routerQ = useRouterState({ select: (s) => String(s.location.search?.q ?? "") });
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [q, setQ] = useState(routerQ);
-  const [debounced, setDebounced] = useState("");
-
-  useEffect(() => {
-    if (document.activeElement !== inputRef.current) setQ(routerQ);
-  }, [routerQ]);
-
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(q.trim()), 300);
-    return () => clearTimeout(id);
-  }, [q]);
-
-  useEffect(() => {
-    if (debounced === "") return;
-    void navigate({
-      to: "/explore",
-      search: (prev) => ({ ...prev, q: debounced }),
-      replace: true,
-    });
-  }, [debounced, navigate]);
-
-  function submit() {
-    const value = q.trim();
-    void navigate({
-      to: "/explore",
-      search: (prev) => ({ ...prev, q: value }),
-      replace: true,
-    });
-  }
+  const [q, setQ] = useState("");
 
   return (
     <form
@@ -118,13 +88,10 @@ export function HeaderSearch() {
         e.preventDefault();
         if (q.trim()) void navigate({ to: "/explore", search: { q } });
       }}
-      className="relative hidden w-72 items-center md:flex"
       role="search"
+      className="hidden md:flex shrink-0 items-center gap-2 w-72 h-10 rounded-full border bg-card px-4 text-sm transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30"
     >
-      <Search
-        aria-hidden
-        className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted-foreground"
-      />
+      <Search aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
       <input
         type="search"
         value={q}
@@ -132,7 +99,7 @@ export function HeaderSearch() {
         placeholder="Search title, author..."
         aria-label="Search books"
         autoComplete="off"
-        className="h-10 w-full rounded-full border bg-card pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30 [&::-webkit-search-cancel-button]:hidden"
+        className="flex-1 min-w-0 border-0 bg-transparent p-0 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none focus:ring-0 [&::-webkit-search-cancel-button]:hidden"
       />
     </form>
   );
