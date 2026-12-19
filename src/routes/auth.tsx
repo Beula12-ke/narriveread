@@ -115,36 +115,37 @@ function Auth() {
     <main className="relative min-h-screen overflow-hidden">
       {/* --- Background layers --- */}
 
-      {/* --- Background: full-bleed image --- */}
+      {/* --- Full-bleed image (book + eucalyptus on linen) --- */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage: "url('/auth-hero.jpg')",
           backgroundSize: "cover",
-          backgroundPosition: "center",
+          backgroundPosition: "center 45%",
           backgroundRepeat: "no-repeat",
+          transform: "scale(1.05)",
         }}
       />
 
-      {/* --- Light gradient: only darkens the left (card side) --- */}
+      {/* --- Dark navy overlay — tints the light image to match the theme --- */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0.35) 100%)",
+            "linear-gradient(180deg, rgba(11,16,32,0.72) 0%, rgba(11,16,32,0.55) 40%, rgba(11,16,32,0.75) 100%)",
         }}
       />
 
-      {/* --- Gold glow behind the card --- */}
+      {/* --- Soft gold glow behind the card --- */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
           background:
-            "radial-gradient(circle, color-mix(in oklch, var(--primary) 25%, transparent) 0%, transparent 70%)",
-          filter: "blur(80px)",
+            "radial-gradient(circle, color-mix(in oklch, var(--primary) 22%, transparent) 0%, transparent 70%)",
+          filter: "blur(90px)",
         }}
       />
 
