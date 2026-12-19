@@ -16,6 +16,7 @@ import {
   Play,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Marketplace,
   BookCard,
@@ -83,6 +84,12 @@ function Index() {
     <Marketplace>
       <div ref={pageRef}>
         <section className="market-hero hero-grain">
+          {/* Floating theme control */}
+          <div className="absolute right-4 top-4 z-10 hidden md:block">
+            <div className="rounded-full border border-white/20 bg-black/30 p-1 backdrop-blur-md">
+              <ThemeToggle />
+            </div>
+          </div>
           <video
             className="market-hero-video"
             autoPlay
@@ -160,109 +167,111 @@ function Index() {
         </div>
         <div ref={featuredRef} className="reveal-wrapper">
           <section className="featured-band reveal fade-in">
-          <div className="section-heading">
-            <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Curated for you</p>
-              <h2 className="mt-1 text-2xl font-semibold">Featured Today</h2>
-              {!realFeatured.length && <DemoLabel />}
-            </div>
-            <div className="carousel-controls">
-              <Button
-                variant="marketOutline"
-                size="icon"
-                aria-label="Previous featured books"
-                onClick={() =>
-                  setFeatured((featured + featuredBooks.length - 1) % featuredBooks.length)
-                }
-              >
-                <ChevronLeft />
-              </Button>
-              <Button
-                variant="marketNavy"
-                size="icon"
-                aria-label="Next featured books"
-                onClick={() => setFeatured((featured + 1) % featuredBooks.length)}
-              >
-                <ChevronRight />
-              </Button>
-            </div>
+            <div className="section-heading">
+              <div>
+                <p className="text-xs uppercase tracking-[0.18em] text-primary/80">
+                  Curated for you
+                </p>
+                <h2 className="mt-1 text-2xl font-semibold">Featured Today</h2>
+                {!realFeatured.length && <DemoLabel />}
+              </div>
+              <div className="carousel-controls">
+                <Button
+                  variant="marketOutline"
+                  size="icon"
+                  aria-label="Previous featured books"
+                  onClick={() =>
+                    setFeatured((featured + featuredBooks.length - 1) % featuredBooks.length)
+                  }
+                >
+                  <ChevronLeft />
+                </Button>
+                <Button
+                  variant="marketNavy"
+                  size="icon"
+                  aria-label="Next featured books"
+                  onClick={() => setFeatured((featured + 1) % featuredBooks.length)}
+                >
+                  <ChevronRight />
+                </Button>
+              </div>
             </div>
             <div className="carousel-mask featured-grid">
-            {[0, 1, 2].slice(0, Math.min(3, featuredBooks.length)).map((offset) => {
-              const b = featuredBooks[(featured + offset) % featuredBooks.length];
-              if (!b) return null;
-              if (isReal(b))
+              {[0, 1, 2].slice(0, Math.min(3, featuredBooks.length)).map((offset) => {
+                const b = featuredBooks[(featured + offset) % featuredBooks.length];
+                if (!b) return null;
+                if (isReal(b))
+                  return (
+                    <article className="featured-book" key={b.id}>
+                      {b.coverUrl ? (
+                        <img
+                          src={b.coverUrl}
+                          alt={`${b.title} cover`}
+                          loading="lazy"
+                          className="book-cover compact-cover object-cover p-0"
+                        />
+                      ) : (
+                        <div className="book-cover cover-river compact-cover">
+                          <strong>{b.title}</strong>
+                        </div>
+                      )}
+                      <div>
+                        <h3>{b.title}</h3>
+                        <p>
+                          {b.author || "Narriva Read"}
+                          {b.category ? ` · ${b.category}` : ""}
+                        </p>
+                        <div className="featured-meta">
+                          <span>{b.kind === "audiobook" ? "Audiobook" : "Ebook"}</span>
+                          {b.language && <span>{b.language}</span>}
+                        </div>
+                        <Button variant="marketGhost" className="preview-link" asChild>
+                          {b.kind === "audiobook" ? (
+                            <Link to="/listen/$bookId" params={{ bookId: b.id }} preload="intent">
+                              Listen now
+                              <Play size={12} />
+                            </Link>
+                          ) : (
+                            <Link to="/library">
+                              Read now
+                              <Play size={12} />
+                            </Link>
+                          )}
+                        </Button>
+                      </div>
+                    </article>
+                  );
                 return (
                   <article className="featured-book" key={b.id}>
-                    {b.coverUrl ? (
-                      <img
-                        src={b.coverUrl}
-                        alt={`${b.title} cover`}
-                        loading="lazy"
-                        className="book-cover compact-cover object-cover p-0"
-                      />
-                    ) : (
-                      <div className="book-cover cover-river compact-cover">
-                        <strong>{b.title}</strong>
-                      </div>
-                    )}
+                    <BookCover book={b} compact />
                     <div>
                       <h3>{b.title}</h3>
                       <p>
-                        {b.author || "Narriva Read"}
-                        {b.category ? ` · ${b.category}` : ""}
+                        {b.author} · {b.genre}
                       </p>
                       <div className="featured-meta">
-                        <span>{b.kind === "audiobook" ? "Audiobook" : "Ebook"}</span>
-                        {b.language && <span>{b.language}</span>}
+                        <span>★ {b.rating}</span>
+                        <span>{b.duration}</span>
+                        <strong>KSh {b.price}</strong>
                       </div>
-                      <Button variant="marketGhost" className="preview-link" asChild>
-                        {b.kind === "audiobook" ? (
-                          <Link to="/listen/$bookId" params={{ bookId: b.id }} preload="intent">
-                            Listen now
-                            <Play size={12} />
-                          </Link>
-                        ) : (
-                          <Link to="/library">
-                            Read now
-                            <Play size={12} />
-                          </Link>
-                        )}
+                      <Button
+                        variant="marketGhost"
+                        className="preview-link"
+                        onClick={() => setBook(b)}
+                      >
+                        View book
+                        <Play size={12} />
                       </Button>
                     </div>
                   </article>
                 );
-              return (
-                <article className="featured-book" key={b.id}>
-                  <BookCover book={b} compact />
-                  <div>
-                    <h3>{b.title}</h3>
-                    <p>
-                      {b.author} · {b.genre}
-                    </p>
-                    <div className="featured-meta">
-                      <span>★ {b.rating}</span>
-                      <span>{b.duration}</span>
-                      <strong>KSh {b.price}</strong>
-                    </div>
-                    <Button
-                      variant="marketGhost"
-                      className="preview-link"
-                      onClick={() => setBook(b)}
-                    >
-                      View book
-                      <Play size={12} />
-                    </Button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          <p className="featured-bottom">
-            <Globe size={17} />
-            English · Swahili · French<span>Stories without borders</span>
-          </p>
-        </section>
+              })}
+            </div>
+            <p className="featured-bottom">
+              <Globe size={17} />
+              English · Swahili · French<span>Stories without borders</span>
+            </p>
+          </section>
         </div>
         <section className="market-section reveal">
           <div className="section-heading">
@@ -297,7 +306,9 @@ function Index() {
             <div className="collection-column" key={collection.title}>
               <div className="section-heading">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Curated collections</p>
+                  <p className="text-xs uppercase tracking-[0.18em] text-primary/80">
+                    Curated collections
+                  </p>
                   <h2 className="mt-1 text-xl font-semibold">{collection.title}</h2>
                 </div>
                 <span className="collection-badge">{collection.badge}</span>
@@ -332,8 +343,12 @@ function Index() {
               <Sparkles size={14} />
               How Narriva Read Works
             </span>
-            <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Three simple steps</p>
-            <h2 className="mt-1 text-3xl font-semibold">From Manuscript to Marketplace in 3 Steps</h2>
+            <p className="text-xs uppercase tracking-[0.18em] text-primary/80">
+              Three simple steps
+            </p>
+            <h2 className="mt-1 text-3xl font-semibold">
+              From Manuscript to Marketplace in 3 Steps
+            </h2>
             <p>
               Designed for authors who want to publish without compromising quality. No studio
               needed.
@@ -398,7 +413,7 @@ function Index() {
                 "Own your purchases — listen rights explained",
               ],
             },
-            ].map((a) => (
+          ].map((a) => (
             <div className={`audience-column${a.dark ? " audience-dark" : ""}`} key={a.title}>
               <p className="text-xs uppercase tracking-[0.18em] text-primary/80">{a.kicker}</p>
               <h2 className="mt-1">{a.title}</h2>
@@ -443,7 +458,9 @@ function Index() {
         <section className="testimonial-section market-section reveal">
           <div className="section-heading">
             <div>
-              <p className="text-xs uppercase tracking-[0.18em] text-primary/80">Community voices</p>
+              <p className="text-xs uppercase tracking-[0.18em] text-primary/80">
+                Community voices
+              </p>
               <h2 className="mt-1 text-2xl font-semibold">From the community</h2>
             </div>
             <span className="demo-label">Reference testimonials · not verified</span>

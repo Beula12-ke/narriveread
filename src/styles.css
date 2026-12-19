@@ -2569,3 +2569,14 @@ html, body {
   background-color: var(--background);
   color: var(--foreground);
 }
+
+/* Header inputs — self-contained background so they never sit on a mismatched header bg */
+header input[type="search"],
+header input[type="text"] {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+header input::placeholder {
+  color: color-mix(in oklch, var(--muted-foreground) 75%, transparent);
+}

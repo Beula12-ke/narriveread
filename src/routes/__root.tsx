@@ -18,6 +18,7 @@ import appCss from "../styles.css?url";
 import { AccountProvider, useAccount } from "@/components/account-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { WelcomeModal } from "@/components/welcome-modal";
 import { Footer } from "@/components/footer";
 
@@ -126,8 +127,14 @@ export function HeaderSearch() {
         ref={inputRef}
         value={q}
         onChange={(event) => setQ(event.target.value)}
-        aria-label="Search title or author"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && q.trim()) {
+            void navigate({ to: "/explore", search: { q } });
+          }
+        }}
         placeholder="Search title, author..."
+        aria-label="Search books"
+        className="w-full rounded-full border bg-background px-4 py-2 pr-10 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
       />
     </form>
   );
@@ -223,6 +230,9 @@ function RootComponent() {
           <Outlet />
           {user && <WelcomeModal />}
           <Footer />
+          <div className="fixed bottom-4 right-4 z-40 rounded-full border bg-card/90 p-1 shadow-lg backdrop-blur-md">
+            <ThemeToggle />
+          </div>
           <Toaster />
         </AccountProvider>
       </ThemeProvider>
