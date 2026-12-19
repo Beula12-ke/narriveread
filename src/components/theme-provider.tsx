@@ -1,36 +1,37 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-type Theme = "light" | "dark" | "system";
+export type Theme = "light" | "dark" | "eye";
+
 type ThemeContextValue = {
   theme: Theme;
-  resolved: "light" | "dark";
   setTheme: (t: Theme) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "system",
-  resolved: "dark",
+  theme: "dark",
   setTheme: () => {},
 });
 
 export const useTheme = () => useContext(ThemeContext);
 
-function systemPrefersDark(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+const STORAGE_KEY = "narriva-theme";
+const VALID: Theme[] = ["light", "dark", "eye"];
+
+function normalize(v: unknown): Theme {
+  return VALID.includes(v as Theme) ? (v as Theme) : "dark";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("system");
-  const [resolved, setResolved] = useState<"light" | "dark">("dark");
+  const [theme, setThemeState] = useState<Theme>("dark");
 
-  // Load from localStorage on mount
+  // 1. Load from localStorage immediately (before first paint ideally)
   useEffect(() => {
-    const stored = localStorage.getItem("narriva-theme") as Theme | null;
-    if (stored) setThemeState(stored);
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) setThemeState(normalize(stored));
   }, []);
 
-  // Load from profile if signed in (overrides local)
+  // 2. Load from profile if signed in (overrides localStorage)
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -42,10 +43,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         .eq("id", user.user.id)
         .maybeSingle();
       const prefs = profile?.preferences as Record<string, unknown> | undefined;
-      const pref = prefs?.["theme"] as Theme | undefined;
+      const pref = prefs?.["theme"];
       if (alive && pref) {
-        setThemeState(pref);
-        localStorage.setItem("narriva-theme", pref);
+        const t = normalize(pref);
+        setThemeState(t);
+        localStorage.setItem(STORAGE_KEY, t);
       }
     })();
     return () => {
@@ -53,30 +55,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Apply theme to document
+  // 3. Apply theme to <html> whenever it changes
   useEffect(() => {
-    const apply = () => {
-      const isDark = theme === "dark" || (theme === "system" && systemPrefersDark());
-      const root = document.documentElement;
-      root.classList.toggle("dark", isDark);
-      root.classList.toggle("light", !isDark);
-      root.dataset["theme"] = isDark ? "dark" : "light";
-      setResolved(isDark ? "dark" : "light");
-    };
-    apply();
-
-    if (theme === "system") {
-      const mq = window.matchMedia("(prefers-color-scheme: dark)");
-      mq.addEventListener("change", apply);
-      return () => mq.removeEventListener("change", apply);
-    }
-    return;
+    const root = document.documentElement;
+    root.classList.remove("light", "dark", "eye");
+    root.classList.add(theme);
+    root.dataset["theme"] = theme;
   }, [theme]);
 
   async function setTheme(t: Theme) {
     setThemeState(t);
-    localStorage.setItem("narriva-theme", t);
-    // Persist for signed-in users
+    localStorage.setItem(STORAGE_KEY, t);
     const { data: user } = await supabase.auth.getUser();
     if (user.user) {
       // @ts-expect-error - RPC not in generated types
@@ -84,7 +73,5 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  return (
-    <ThemeContext.Provider value={{ theme, resolved, setTheme }}>{children}</ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={{ theme, setTheme }}>{children}</ThemeContext.Provider>;
 }

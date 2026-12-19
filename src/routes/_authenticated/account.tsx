@@ -1,11 +1,23 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
-import { BookOpen, Clock, CreditCard, Flame, Headphones, Library, UserRound } from "lucide-react";
+import {
+  BookOpen,
+  Clock,
+  CreditCard,
+  Eye,
+  Flame,
+  Headphones,
+  Library,
+  Moon,
+  Sun,
+  UserRound,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StudioShell, ReviewBadge } from "@/components/studio-shell";
+import { useTheme, type Theme } from "@/components/theme-provider";
 import { pageHead } from "@/lib/page-head";
 import { useRoles } from "@/lib/covers";
 import { formatClock } from "@/lib/library-rules";
@@ -62,6 +74,48 @@ function StatCard({
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 text-2xl font-semibold">{value}</p>
     </div>
+  );
+}
+
+const THEME_OPTIONS: { value: Theme; label: string; icon: typeof Sun; desc: string }[] = [
+  { value: "light", label: "Light", icon: Sun, desc: "Bright and crisp" },
+  { value: "dark", label: "Dark", icon: Moon, desc: "Low-light comfort" },
+  {
+    value: "eye",
+    label: "Eye protection",
+    icon: Eye,
+    desc: "Warm, low glare — best for long reading",
+  },
+];
+
+function ThemeSection() {
+  const { theme, setTheme } = useTheme();
+  return (
+    <Section title="Appearance">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {THEME_OPTIONS.map((o) => {
+          const Icon = o.icon;
+          const active = theme === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              onClick={() => setTheme(o.value)}
+              aria-pressed={active}
+              className={`rounded-xl border p-4 text-left transition ${
+                active ? "border-primary bg-primary/5" : "hover:border-primary/40"
+              }`}
+            >
+              <Icon
+                className={`mb-2 h-5 w-5 ${active ? "text-primary" : "text-muted-foreground"}`}
+              />
+              <p className="font-semibold">{o.label}</p>
+              <p className="text-xs text-muted-foreground">{o.desc}</p>
+            </button>
+          );
+        })}
+      </div>
+    </Section>
   );
 }
 
@@ -282,8 +336,16 @@ function Activity() {
           </p>
         ) : stats.data ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <StatCard label="Books read" value={stats.data.books_read} icon={<BookOpen className="h-5 w-5" />} />
-            <StatCard label="Audiobooks finished" value={stats.data.books_finished} icon={<Headphones className="h-5 w-5" />} />
+            <StatCard
+              label="Books read"
+              value={stats.data.books_read}
+              icon={<BookOpen className="h-5 w-5" />}
+            />
+            <StatCard
+              label="Audiobooks finished"
+              value={stats.data.books_finished}
+              icon={<Headphones className="h-5 w-5" />}
+            />
             <StatCard
               label="Listening time"
               value={`${Math.floor(stats.data.listening_seconds / 3600)}h ${Math.floor(
@@ -291,7 +353,11 @@ function Activity() {
               )}m`}
               icon={<Clock className="h-5 w-5" />}
             />
-            <StatCard label="In library" value={stats.data.library_count} icon={<Library className="h-5 w-5" />} />
+            <StatCard
+              label="In library"
+              value={stats.data.library_count}
+              icon={<Library className="h-5 w-5" />}
+            />
             <StatCard
               label="Reading streak"
               value={`${streak} day${streak === 1 ? "" : "s"}`}
@@ -433,6 +499,8 @@ function Activity() {
           </p>
         )}
       </Section>
+
+      <ThemeSection />
 
       <Section
         title="Purchases"

@@ -184,6 +184,20 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var t = localStorage.getItem('narriva-theme') || 'dark';
+                  if (!['light','dark','eye'].includes(t)) t = 'dark';
+                  document.documentElement.classList.add(t);
+                  document.documentElement.dataset.theme = t;
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
         <HeadContent />
       </head>
       <body>
