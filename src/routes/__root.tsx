@@ -142,6 +142,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hideChrome = pathname === "/auth";
+
   useEffect(() => {
     const onScroll = () => {
       const header = document.querySelector("header");
@@ -174,9 +177,12 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur">
-          {children}
-        </header>
+        {!hideChrome && (
+          <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur">
+            {children}
+          </header>
+        )}
+        {hideChrome && children}
         <Scripts />
       </body>
     </html>

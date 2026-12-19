@@ -112,43 +112,66 @@ function Auth() {
   }
 
   return (
-    <main className="auth-page relative min-h-[calc(100vh-4rem)] overflow-hidden">
-      {/* Soft gradient backdrop */}
+    <main className="relative min-h-screen overflow-hidden">
+      {/* --- Background layers --- */}
+
+      {/* --- Background: full-bleed image --- */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: "url('/auth-hero.jpg')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      />
+
+      {/* --- Light gradient: only darkens the left (card side) --- */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 50% 40%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%)",
+            "linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.25) 40%, rgba(0,0,0,0.35) 100%)",
         }}
       />
-      {/* Faint grid/dot pattern */}
+
+      {/* --- Gold glow behind the card --- */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
-          backgroundImage: "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
-          backgroundSize: "24px 24px",
+          background:
+            "radial-gradient(circle, color-mix(in oklch, var(--primary) 25%, transparent) 0%, transparent 70%)",
+          filter: "blur(80px)",
         }}
       />
-      <div className="relative z-10 flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-12">
-        {/* Back / home bar */}
+
+      {/* --- Foreground content --- */}
+      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-12">
+        {/* Back / Home bar */}
         <div className="mb-6 flex w-full max-w-md items-center justify-between">
           <button
             type="button"
             onClick={() => window.history.back()}
-            className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+            className="text-sm text-white/80 underline-offset-4 hover:underline hover:text-white"
           >
             ← Back
           </button>
-          <Link to="/" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+          <a
+            href="/"
+            className="text-sm text-white/80 underline-offset-4 hover:underline hover:text-white"
+          >
             Go home
-          </Link>
+          </a>
         </div>
+        {/* Brand */}
         <div className="mb-8">
           <Brand />
         </div>
-        <section className="auth-panel w-full max-w-md rounded-2xl border bg-card p-8 shadow-2xl">
+        {/* Card */}
+        <section className="w-full max-w-md rounded-2xl border border-white/10 bg-card/90 p-8 shadow-2xl backdrop-blur-xl">
           <h1>Your listening library</h1>
           {user && (
             <div className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-sm">
