@@ -112,194 +112,195 @@ function Auth() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden">
-      {/* --- Background layers --- */}
-
-      {/* --- Full-bleed image (book + eucalyptus on linen) --- */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: "url('/auth-hero.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center 45%",
-          backgroundRepeat: "no-repeat",
-          transform: "scale(1.05)",
-        }}
-      />
-
-      {/* --- Dark navy overlay — tints the light image to match the theme --- */}
+    <main className="relative min-h-screen overflow-hidden bg-background">
+      {/* Soft background gradient — no image in canvas */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "linear-gradient(180deg, rgba(11,16,32,0.72) 0%, rgba(11,16,32,0.55) 40%, rgba(11,16,32,0.75) 100%)",
+            "radial-gradient(ellipse 80% 60% at 30% 50%, color-mix(in oklch, var(--primary) 15%, transparent), transparent 70%)",
         }}
       />
 
-      {/* --- Soft gold glow behind the card --- */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, color-mix(in oklch, var(--primary) 22%, transparent) 0%, transparent 70%)",
-          filter: "blur(90px)",
-        }}
-      />
-
-      {/* --- Foreground content --- */}
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-12">
-        {/* Back / Home bar */}
-        <div className="mb-6 flex w-full max-w-md items-center justify-between">
-          <button
-            type="button"
-            onClick={() => window.history.back()}
-            className="text-sm text-white/80 underline-offset-4 hover:underline hover:text-white"
-          >
-            ← Back
-          </button>
-          <a
-            href="/"
-            className="text-sm text-white/80 underline-offset-4 hover:underline hover:text-white"
-          >
-            Go home
-          </a>
-        </div>
-        {/* Brand */}
-        <div className="mb-8">
-          <Brand />
-        </div>
-        {/* Card */}
-        <section className="w-full max-w-md rounded-2xl border border-white/10 bg-card/90 p-8 shadow-2xl backdrop-blur-xl">
-          <h1>Your listening library</h1>
-          {user && (
-            <div className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-sm">
-              Signed in as <strong>{user.email}</strong>.{" "}
+      {/* Content grid */}
+      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 py-6">
+        <div className="grid w-full max-w-6xl gap-8 lg:grid-cols-2">
+          {/* Left — photo card */}
+          <div className="hidden lg:flex lg:items-center lg:justify-center">
+            <div className="relative aspect-[4/5] w-full max-w-[480px] overflow-hidden rounded-3xl border border-white/10 shadow-2xl">
+              <img src="/auth-hero.jpg" alt="" className="h-full w-full object-cover" />
+              {/* Soft edge vignette — blends the photo into the backdrop */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 90% 90% at 50% 50%, transparent 55%, rgba(0,0,0,0.35) 100%)",
+                }}
+              />
+              {/* Bottom vignette on the photo itself */}
+              <div
+                aria-hidden
+                className="absolute inset-0"
+                style={{
+                  background: "linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.5) 100%)",
+                }}
+              />
+            </div>
+          </div>
+          {/* Right — sign-in card */}
+          <div className="flex flex-col justify-center">
+            <div className="mb-6 flex items-center">
               <button
                 type="button"
-                className="text-primary underline"
-                onClick={async () => {
-                  await supabase.auth.signOut();
-                  window.location.reload();
-                }}
+                onClick={() => window.history.back()}
+                className="text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
               >
-                Sign out
+                ← Back
               </button>
             </div>
-          )}
-          <p className="auth-subtitle">Sign in to upload books and keep your narrated audio.</p>
-          <div className="auth-tabs" role="tablist" aria-label="Account access">
-            <Button
-              variant="ghost"
-              role="tab"
-              aria-selected={mode === "signin"}
-              aria-controls="account-form"
-              className={mode === "signin" ? "auth-tab active" : "auth-tab"}
-              onClick={() => setMode("signin")}
-            >
-              Sign in
-            </Button>
-            <Button
-              variant="ghost"
-              role="tab"
-              aria-selected={mode === "signup"}
-              aria-controls="account-form"
-              className={mode === "signup" ? "auth-tab active" : "auth-tab"}
-              onClick={() => setMode("signup")}
-            >
-              Create account
-            </Button>
-          </div>
-          {mode === "signin" ? (
-            <form id="account-form" className="auth-form" onSubmit={handleSignIn}>
-              <label className="form-field" htmlFor="si-email">
-                Email
-                <Input
-                  id="si-email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={siEmail}
-                  onChange={(e) => setSiEmail(e.target.value)}
-                />
-              </label>
-              <label className="form-field" htmlFor="si-password">
-                Password
-                <Input
-                  id="si-password"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={siPassword}
-                  onChange={(e) => setSiPassword(e.target.value)}
-                />
-              </label>
-              <div className="auth-actions">
-                <Button variant="studio" className="w-full" disabled={busy}>
-                  {busy ? "Signing in…" : "Sign in"}
-                </Button>
-                <Button variant="link" className="forgot-link" disabled={busy} asChild>
-                  <Link to="/reset-password">Forgot password?</Link>
-                </Button>
-              </div>
-            </form>
-          ) : (
-            <form id="account-form" className="auth-form" onSubmit={handleSignUp}>
-              <label className="form-field" htmlFor="su-name">
-                Display name
-                <Input
-                  id="su-name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  value={suDisplayName}
-                  onChange={(e) => setSuDisplayName(e.target.value)}
-                />
-              </label>
-              <label className="form-field" htmlFor="su-email">
-                Email
-                <Input
-                  id="su-email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={suEmail}
-                  onChange={(e) => setSuEmail(e.target.value)}
-                />
-              </label>
-              <label className="form-field" htmlFor="su-password">
-                Password (min 8 characters)
-                <Input
-                  id="su-password"
-                  type="password"
-                  minLength={8}
-                  autoComplete="new-password"
-                  required
-                  value={suPassword}
-                  onChange={(e) => setSuPassword(e.target.value)}
-                />
-              </label>
-              <PasswordStrength password={suPassword} />
-              <div className="auth-actions">
+            <div className="mb-8">
+              <Brand />
+            </div>
+            <section className="mx-auto w-full max-w-[440px] rounded-2xl border border-white/10 bg-card/95 p-6 shadow-2xl backdrop-blur-sm">
+              <h1>Your listening library</h1>
+              {user && (
+                <div className="mb-4 rounded-lg border border-border bg-muted/40 p-3 text-sm">
+                  Signed in as <strong>{user.email}</strong>.{" "}
+                  <button
+                    type="button"
+                    className="text-primary underline"
+                    onClick={async () => {
+                      await supabase.auth.signOut();
+                      window.location.reload();
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </div>
+              )}
+              <p className="auth-subtitle">Sign in to upload books and keep your narrated audio.</p>
+              <div className="auth-tabs" role="tablist" aria-label="Account access">
                 <Button
-                  variant="studio"
-                  className="w-full"
-                  disabled={busy || (mode === "signup" && !passwordOk)}
+                  variant="ghost"
+                  role="tab"
+                  aria-selected={mode === "signin"}
+                  aria-controls="account-form"
+                  className={mode === "signin" ? "auth-tab active" : "auth-tab"}
+                  onClick={() => setMode("signin")}
                 >
-                  {busy ? "Creating account…" : "Create account"}
+                  Sign in
+                </Button>
+                <Button
+                  variant="ghost"
+                  role="tab"
+                  aria-selected={mode === "signup"}
+                  aria-controls="account-form"
+                  className={mode === "signup" ? "auth-tab active" : "auth-tab"}
+                  onClick={() => setMode("signup")}
+                >
+                  Create account
                 </Button>
               </div>
-            </form>
-          )}
-          <div className="auth-divider">
-            <span>OR</span>
+              {mode === "signin" ? (
+                <form id="account-form" className="auth-form" onSubmit={handleSignIn}>
+                  <label className="form-field" htmlFor="si-email">
+                    Email
+                    <Input
+                      id="si-email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={siEmail}
+                      onChange={(e) => setSiEmail(e.target.value)}
+                    />
+                  </label>
+                  <label className="form-field" htmlFor="si-password">
+                    Password
+                    <Input
+                      id="si-password"
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={siPassword}
+                      onChange={(e) => setSiPassword(e.target.value)}
+                    />
+                  </label>
+                  <div className="auth-actions">
+                    <Button variant="studio" className="w-full" disabled={busy}>
+                      {busy ? "Signing in…" : "Sign in"}
+                    </Button>
+                    <Button variant="link" className="forgot-link" disabled={busy} asChild>
+                      <Link to="/reset-password">Forgot password?</Link>
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <form id="account-form" className="auth-form" onSubmit={handleSignUp}>
+                  <label className="form-field" htmlFor="su-name">
+                    Display name
+                    <Input
+                      id="su-name"
+                      type="text"
+                      autoComplete="name"
+                      required
+                      value={suDisplayName}
+                      onChange={(e) => setSuDisplayName(e.target.value)}
+                    />
+                  </label>
+                  <label className="form-field" htmlFor="su-email">
+                    Email
+                    <Input
+                      id="su-email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={suEmail}
+                      onChange={(e) => setSuEmail(e.target.value)}
+                    />
+                  </label>
+                  <label className="form-field" htmlFor="su-password">
+                    Password (min 8 characters)
+                    <Input
+                      id="su-password"
+                      type="password"
+                      minLength={8}
+                      autoComplete="new-password"
+                      required
+                      value={suPassword}
+                      onChange={(e) => setSuPassword(e.target.value)}
+                    />
+                  </label>
+                  <PasswordStrength password={suPassword} />
+                  <div className="auth-actions">
+                    <Button
+                      variant="studio"
+                      className="w-full"
+                      disabled={busy || (mode === "signup" && !passwordOk)}
+                    >
+                      {busy ? "Creating account…" : "Create account"}
+                    </Button>
+                  </div>
+                </form>
+              )}
+              <div className="auth-divider">
+                <span>OR</span>
+              </div>
+              <Button variant="studioNav" className="w-full" disabled={busy} onClick={google}>
+                Continue with Google
+              </Button>
+            </section>
+            <div className="mt-6 text-center">
+              <a
+                href="/"
+                className="text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
+              >
+                Continue without signing in →
+              </a>
+            </div>
           </div>
-          <Button variant="studioNav" className="w-full" disabled={busy} onClick={google}>
-            Continue with Google
-          </Button>
-        </section>
+        </div>
       </div>
     </main>
   );
