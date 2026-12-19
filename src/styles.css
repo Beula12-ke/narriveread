@@ -2580,3 +2580,49 @@ header input[type="text"] {
 header input::placeholder {
   color: color-mix(in oklch, var(--muted-foreground) 75%, transparent);
 }
+
+/* ============================================================
+   HEADER SEARCH — guaranteed readable in every theme
+   ============================================================ */
+
+header input,
+header input[type="search"],
+header input[type="text"],
+header input[type="email"] {
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+
+header input::placeholder,
+header input::-webkit-input-placeholder {
+  color: color-mix(in oklch, var(--muted-foreground) 75%, transparent) !important;
+  opacity: 1 !important;
+}
+
+header input:focus,
+header input[type="search"]:focus {
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+  border-color: var(--primary) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 25%, transparent) !important;
+}
+
+/* Also guard the autofill background (Chrome paints autofill yellow) */
+header input:-webkit-autofill,
+header input:-webkit-autofill:hover,
+header input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--foreground) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--card) inset !important;
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* Inputs outside the header — same guarantee */
+input[type="search"] {
+  background-color: var(--card);
+  color: var(--foreground);
+}
+input[type="search"]::placeholder {
+  color: color-mix(in oklch, var(--muted-foreground) 75%, transparent);
+}

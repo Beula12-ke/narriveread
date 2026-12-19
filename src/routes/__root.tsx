@@ -8,7 +8,6 @@ import {
   useRouterState,
   HeadContent,
   Scripts,
-  ScrollRestoration,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -115,26 +114,25 @@ export function HeaderSearch() {
 
   return (
     <form
-      className="market-search"
-      role="search"
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (q.trim()) void navigate({ to: "/explore", search: { q } });
       }}
+      className="relative hidden w-72 items-center md:flex"
+      role="search"
     >
-      <Search size={16} />
+      <Search
+        aria-hidden
+        className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted-foreground"
+      />
       <input
-        ref={inputRef}
+        type="search"
         value={q}
-        onChange={(event) => setQ(event.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && q.trim()) {
-            void navigate({ to: "/explore", search: { q } });
-          }
-        }}
+        onChange={(e) => setQ(e.target.value)}
         placeholder="Search title, author..."
         aria-label="Search books"
-        className="w-full rounded-full border bg-background px-4 py-2 pr-10 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+        autoComplete="off"
+        className="h-10 w-full rounded-full border bg-card pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30 [&::-webkit-search-cancel-button]:hidden"
       />
     </form>
   );
@@ -197,9 +195,10 @@ function RootShell({ children }: { children: ReactNode }) {
               (function() {
                 try {
                   var t = localStorage.getItem('narriva-theme') || 'dark';
-                  if (!['light','dark','eye'].includes(t)) t = 'dark';
+                  if (['light','dark','eye'].indexOf(t) === -1) t = 'dark';
                   document.documentElement.classList.add(t);
                   document.documentElement.dataset.theme = t;
+                  document.documentElement.style.colorScheme = t === 'dark' ? 'dark' : 'light';
                 } catch (e) {}
               })();
             `,
@@ -211,7 +210,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-40 w-full border-b bg-background/80 backdrop-blur">
           {children}
         </header>
-        <ScrollRestoration />
         <Scripts />
       </body>
     </html>

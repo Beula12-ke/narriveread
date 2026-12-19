@@ -22,16 +22,29 @@ function normalize(v: unknown): Theme {
   return VALID.includes(v as Theme) ? (v as Theme) : "dark";
 }
 
+/** Apply the theme to the document root immediately. */
+function applyToDom(t: Theme) {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  root.classList.remove("light", "dark", "eye");
+  root.classList.add(t);
+  root.dataset["theme"] = t;
+  root.style.colorScheme = t === "dark" ? "dark" : "light";
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>(() => {
+    // Read from localStorage synchronously so first render is correct
+    if (typeof window === "undefined") return "dark";
+    return normalize(localStorage.getItem(STORAGE_KEY));
+  });
 
-  // 1. Load from localStorage immediately (before first paint ideally)
+  // Apply immediately on mount
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) setThemeState(normalize(stored));
-  }, []);
+    applyToDom(theme);
+  }, [theme]);
 
-  // 2. Load from profile if signed in (overrides localStorage)
+  // Load from profile if signed in (overrides localStorage)
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -55,16 +68,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // 3. Apply theme to <html> whenever it changes
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove("light", "dark", "eye");
-    root.classList.add(theme);
-    root.dataset["theme"] = theme;
-  }, [theme]);
-
   async function setTheme(t: Theme) {
     setThemeState(t);
+    applyToDom(t);
     localStorage.setItem(STORAGE_KEY, t);
     const { data: user } = await supabase.auth.getUser();
     if (user.user) {
