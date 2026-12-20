@@ -14,16 +14,41 @@ export function Footer() {
           <div>
             <p className="text-sm font-semibold">Explore</p>
             <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-              <li><Link to="/explore" className="link-anim">Browse books</Link></li>
-              <li><Link to="/authors" className="link-anim">Authors</Link></li>
-              <li><Link to="/pricing" className="link-anim">Pricing</Link></li>
+              <li>
+                <Link to="/explore" className="link-anim">
+                  Browse books
+                </Link>
+              </li>
+              <li>
+                <Link to="/authors" className="link-anim">
+                  Authors
+                </Link>
+              </li>
+              <li>
+                <Link to="/pricing" className="link-anim">
+                  Pricing
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
             <p className="text-sm font-semibold">Company</p>
             <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-              <li><Link to="/contact" className="link-anim">Contact</Link></li>
-              <li><Link to="/auth" className="link-anim">Sign in</Link></li>
+              <li>
+                <Link to="/contact" className="link-anim">
+                  Contact
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms" className="link-anim">
+                  Terms
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy" className="link-anim">
+                  Privacy
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
