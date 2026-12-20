@@ -15,6 +15,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthorsRouteImport } from './routes/authors'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -63,6 +65,16 @@ const ContactRoute = ContactRouteImport.update({
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -177,6 +189,8 @@ export interface FileRoutesByFullPath {
   '/authors': typeof AuthorsRoute
   '/contact': typeof ContactRoute
   '/explore': typeof ExploreRoute
+  '/help': typeof HelpRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -204,6 +218,8 @@ export interface FileRoutesByTo {
   '/authors': typeof AuthorsRoute
   '/contact': typeof ContactRoute
   '/explore': typeof ExploreRoute
+  '/help': typeof HelpRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -233,6 +249,8 @@ export interface FileRoutesById {
   '/authors': typeof AuthorsRoute
   '/contact': typeof ContactRoute
   '/explore': typeof ExploreRoute
+  '/help': typeof HelpRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -262,6 +280,8 @@ export interface FileRouteTypes {
     | '/authors'
     | '/contact'
     | '/explore'
+    | '/help'
+    | '/how-it-works'
     | '/pricing'
     | '/privacy'
     | '/reset-password'
@@ -289,6 +309,8 @@ export interface FileRouteTypes {
     | '/authors'
     | '/contact'
     | '/explore'
+    | '/help'
+    | '/how-it-works'
     | '/pricing'
     | '/privacy'
     | '/reset-password'
@@ -317,6 +339,8 @@ export interface FileRouteTypes {
     | '/authors'
     | '/contact'
     | '/explore'
+    | '/help'
+    | '/how-it-works'
     | '/pricing'
     | '/privacy'
     | '/reset-password'
@@ -346,6 +370,8 @@ export interface RootRouteChildren {
   AuthorsRoute: typeof AuthorsRoute
   ContactRoute: typeof ContactRoute
   ExploreRoute: typeof ExploreRoute
+  HelpRoute: typeof HelpRoute
+  HowItWorksRoute: typeof HowItWorksRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -399,6 +425,20 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -583,6 +623,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthorsRoute: AuthorsRoute,
   ContactRoute: ContactRoute,
   ExploreRoute: ExploreRoute,
+  HelpRoute: HelpRoute,
+  HowItWorksRoute: HowItWorksRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,

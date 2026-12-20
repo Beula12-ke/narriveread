@@ -46,6 +46,8 @@ export const getSitemapXml = createServerFn({ method: "GET" }).handler(
       { loc: "/explore", priority: "0.9", changefreq: "daily" },
       { loc: "/authors", priority: "0.7", changefreq: "weekly" },
       { loc: "/pricing", priority: "0.6", changefreq: "monthly" },
+      { loc: "/how-it-works", priority: "0.7", changefreq: "monthly" },
+      { loc: "/help", priority: "0.6", changefreq: "monthly" },
       { loc: "/contact", priority: "0.5", changefreq: "yearly" },
       { loc: "/terms", priority: "0.3", changefreq: "yearly" },
       { loc: "/privacy", priority: "0.3", changefreq: "yearly" },

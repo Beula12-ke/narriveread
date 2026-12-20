@@ -29,6 +29,16 @@ export function Footer() {
                   Pricing
                 </Link>
               </li>
+              <li>
+                <Link to="/how-it-works" className="link-anim">
+                  How it works
+                </Link>
+              </li>
+              <li>
+                <Link to="/help" className="link-anim">
+                  Help & FAQ
+                </Link>
+              </li>
             </ul>
           </div>
           <div>
